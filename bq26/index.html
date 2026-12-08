@@ -358,7 +358,8 @@ async function connect(){
     clearTimeout(timer);
     const first=!ready;ready=true;mode="online";setSync("online","En línea · sincronizado");
     if(snap.exists){const r=snap.data();if(r&&!first&&r.by&&r.by!==DEV&&r.at&&(r.rev||0)>(S.rev||0)){SKEW[r.by]=Date.now()-r.at;try{localStorage.setItem("bq26-skew",JSON.stringify(SKEW));}catch(e){}}
-    if(r&&(first||(r.rev||0)>=(S.rev||0))){S=migrate(JSON.parse(JSON.stringify(r)));try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}}
+    if(r&&first&&(S.rev||0)>(r.rev||0)){save();}
+    else if(r&&(first||(r.rev||0)>=(S.rev||0))){S=migrate(JSON.parse(JSON.stringify(r)));try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}}
     else if(first&&(S.rev||0)>0){save();}
     render();
   },()=>{clearTimeout(timer);goLocal();});
@@ -479,8 +480,8 @@ document.addEventListener("click",ev=>{
     if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});return;}
   if(b.id==="alarmBtn"){alarm();return;}
   if(b.dataset.ios){const id=b.dataset.ios;let sec;
-    if(id==="combat"){sec=remaining();iosTimer(sec);commit(()=>{const t=S.timer;if(!t.run){t.start=Date.now();t.by=DEV;t.run=true;}});}
-    else{const r0=(S.rondas||{})[id];sec=platLeft(r0);iosTimer(sec);commit(()=>{const r=(S.rondas||{})[id];if(!r)return;const t=r.t=r.t||{run:false,start:0,acc:0};if(!t.run){t.start=Date.now();t.by=DEV;t.run=true;}});}
+    if(id==="combat"){sec=remaining();commit(()=>{const t=S.timer;if(!t.run){t.start=Date.now();t.by=DEV;t.run=true;}});iosTimer(sec);}
+    else{const r0=(S.rondas||{})[id];sec=platLeft(r0);commit(()=>{const r=(S.rondas||{})[id];if(!r)return;const t=r.t=r.t||{run:false,start:0,acc:0};if(!t.run){t.start=Date.now();t.by=DEV;t.run=true;}});iosTimer(sec);}
     return;}
   if(b.id==="resetBtn"){ask("¿Reiniciar el torneo? Se borran todos los puntos y resultados.",()=>commit(()=>{const keep={order:S.order,duration:S.duration,names:S.names,rev:S.rev,protESP:S.protESP};S=Object.assign(fresh(),keep);}));return;}
 });
