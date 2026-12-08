@@ -350,9 +350,9 @@ async function connect(){
   let d=null;try{d=window.claude&&window.claude.use?await window.claude.use("db"):null;}catch(e){}
   if(!d&&window.FB_CONFIG){try{const ld=u=>new Promise((ok,ko)=>{const x=document.createElement("script");x.src=u;x.onload=ok;x.onerror=ko;document.head.appendChild(x);});
     await ld("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");await ld("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js");
-    if(!firebase.apps.length)firebase.initializeApp(window.FB_CONFIG);d=firebase.firestore();}catch(e){d=null;}}
+    if(!firebase.apps.length)firebase.initializeApp(window.FB_CONFIG);d=firebase.firestore();d.__fb=true;}catch(e){d=null;}}
   if(!d){clearTimeout(timer);goLocal();return;}
-  db=d;ref=db.doc("torneo/estado");
+  db=d;ref=db.doc(d.__fb?"bq26/estado":"torneo/estado");
   ref.onSnapshot(snap=>{
     if(snap.metadata&&snap.metadata.fromCache&&!ready)return;
     clearTimeout(timer);
