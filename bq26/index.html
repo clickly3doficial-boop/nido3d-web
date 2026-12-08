@@ -218,6 +218,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .votes{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}.votes label{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mute);gap:2px}.votes select{background:var(--fill);border:0;border-radius:10px;color:var(--ink);padding:6px 8px;font:inherit;font-size:15px;appearance:none;text-align:center;min-width:44px}
 .vrow{flex-wrap:wrap}.plat{padding:6px 20px 12px;display:flex;flex-direction:column;gap:10px}.pclock{font-size:44px;font-weight:700;letter-spacing:-.02em;text-align:center}.pclock.zero{color:#ff453a}
 .pduel{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center}.pduel>div{font-size:13px;color:var(--mute)}.pking{font-size:22px;font-weight:700;text-align:center}
+.pduel .btn{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;white-space:nowrap}
+.rrow .seg button,.rrow .btn,.plat .btn{white-space:nowrap}.rrow .rdesc{white-space:nowrap}.rrow b.tlbl{width:auto;white-space:nowrap;margin-right:4px}
+nav a{white-space:nowrap}.vrow .rpts{margin-left:auto}
 .rpts{width:52px;text-align:right;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
 .rfoot{display:flex;justify-content:space-between;align-items:center;padding:10px 20px 16px;font-size:13px;color:var(--mute)}
 .safe{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok);letter-spacing:0}
@@ -231,8 +234,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   <div class="grid2">
     <div class="card"><h3>Torneo</h3><div class="form">
       <label>Protección ESP: sin derribo en los combates de España<div class="seg" id="segProt"><button data-prot="1">Activada</button><button data-prot="0">Desactivada</button></div></label>
-      <label>Orden de clasificación<div class="seg" id="segOrder"><button data-o="A">A · vigente</button><button data-o="N">N · propuesta</button></div></label>
-      <label for="dur">Duración del combate<select id="dur"><option value="300">5:00 · oficial</option><option value="240">4:00</option><option value="180">3:00</option><option value="120">2:00</option><option value="60">1:00 · para probar</option></select></label>
+      <label>Orden de clasificación<div class="seg" id="segOrder"><button data-o="T">Según la tabla</button><button data-o="A">A · fija</button><button data-o="N">N · fija</button></div></label>
+      <label for="durC">Duración C1–C6<select id="durC"><option value="300">5:00</option><option value="240">4:00</option><option value="180">3:00</option><option value="120">2:00</option><option value="60">1:00 · para probar</option></select></label>
+      <label for="durE">Duración eliminatorias<select id="durE"><option value="300">5:00</option><option value="240">4:00</option><option value="180">3:00</option><option value="120">2:00</option><option value="60">1:00 · para probar</option></select></label>
       <div class="row" style="justify-content:flex-start"><button class="btn ghost" id="tvBtn">Modo TV (pantalla completa)</button><button class="btn ghost" id="resetBtn">Reiniciar torneo</button><button class="btn ghost" id="alarmBtn">Probar alarma</button></div>
     </div></div>
     <div class="card"><h3>Luchadores</h3><div class="form" id="names"></div></div>
@@ -290,16 +294,17 @@ const KEY="bq26-marcador-v1";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pairId=(a,b)=>[a,b].join("-");
 
-function fresh(){return{rev:0,order:"A",duration:300,dur5:true,protESP:true,rondasOf:2,rondas:{},names:{USA:"",ESP:"",BRS:"",EGP:""},matches:{},live:null,timer:{run:false,start:0,acc:0}};}
+function fresh(){return{rev:0,order:"T",ordT:true,durC:180,durE:300,dur5:true,protESP:true,rondasOf:2,rondas:{},names:{USA:"",ESP:"",BRS:"",EGP:""},matches:{},live:null,timer:{run:false,start:0,acc:0}};}
 let S=fresh(), ready=false, mode="connecting", db=null, ref=null, writing=false, pending=false, lastMsg="";
 try{const c=JSON.parse(localStorage.getItem(KEY)||"null");if(c&&c.matches)S=migrate(c);}catch(e){}
 
-function migrate(x){if(x&&!x.dur5){x.duration=300;x.dur5=true;}if(x&&x.rondasOf!==2){x.rondas={};x.rondasOf=2;}return x;}
+function migrate(x){if(x&&!x.dur5){x.dur5=true;}if(x&&!x.durC){x.durC=180;x.durE=300;}if(x&&!x.ordT){x.order="T";x.ordT=true;}if(x&&x.rondasOf!==2){x.rondas={};x.rondasOf=2;}return x;}
 function m(id){return S.matches[id]||(S.matches[id]={ev:[],done:false});}
 function isClas(id){return !/^(SF1|SF2|3P|F)$/.test(id);}
 function score(id,side){const mm=S.matches[id];if(!mm)return 0;const st=isClas(id)?"clas":"elim";
   return mm.ev.filter(e=>e.s===side).reduce((t,e)=>{const a=ACTIONS.find(x=>x.k===e.k);return t+((a&&a[st])||0);},0);}
-function clasList(){return ORDERS[S.order].map((p,i)=>({id:pairId(p[0],p[1]),lb:"C"+(i+1),a:p[0],b:p[1],st:"Clasificación · C"+(i+1)}));}
+function tableOrder(){const r=rndBefore(RONDAS.length);return [[r[0],r[3]],[r[1],r[2]],[r[0],r[2]],[r[1],r[3]],[r[2],r[3]],[r[0],r[1]]];}
+function clasList(){return (S.order==="T"||!ORDERS[S.order]?tableOrder():ORDERS[S.order]).map((p,i)=>({id:pairId(p[0],p[1]),lb:"C"+(i+1),a:p[0],b:p[1],st:"Clasificación · C"+(i+1)}));}
 function standings(){
   const t={};TEAMS.forEach(k=>t[k]={k,pj:0,g:0,e:0,p:0,pf:0,pc:0,pts:0,rnd:0});
   RONDAS.forEach(d=>{const p=rondaPts(d);TEAMS.forEach(k=>t[k].rnd+=p[k]);});
@@ -333,7 +338,8 @@ function iosTimer(sec){const back=encodeURIComponent(location.href);
 function tnow(t){return Date.now()-(t&&t.by&&t.by!==DEV?(SKEW[t.by]||0):0);}
 function runSec(t){return t.run?Math.max(0,(tnow(t)-t.start)/1000):0;}
 function elapsed(){const t=S.timer;return t.acc+runSec(t);}
-function remaining(){return Math.min(S.duration,Math.max(0,S.duration-elapsed()));}
+function curDur(){return S.live&&!isClas(S.live)?(S.durE||300):(S.durC||180);}
+function remaining(){const d=curDur();return Math.min(d,Math.max(0,d-elapsed()));}
 function fmt(s){s=Math.ceil(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
 
 /* ---------- persistencia ---------- */
@@ -384,7 +390,7 @@ function renderRondas(){const R=S.rondas||{};
         return `<div class="rrow vrow">${flag(k)}<b>${k}</b><div class="votes">${VOTERS(k).map(([id,lb])=>`<label><span>${lb}</span><select data-vk="${k}" data-vv="${id}" aria-label="Voto de ${lb} para ${k}"><option value="">–</option>${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}" ${v[id]===n?"selected":""}>${n}</option>`).join("")}</select></label>`).join("")}</div><span class="rpts">${pts[k]?"+"+pts[k]:""}</span></div>`;}).join("");
       return head+body+foot(done?"Ronda completa":"Faltan votos")+`</div>`;}
     if(d.kind==="plat"){let body;
-      if(!r.order){body=`<div class="rrow"><button class="btn" data-pstart="${d.id}" ${prevOk?"":"disabled"}>Empezar ronda</button><span class="rdesc" style="padding:0">${prevOk?"Arranca el 1.º de la tabla.":"Primero terminá la ronda anterior."}</span></div>`;}
+      if(!r.order){body=`<div class="rrow"><button class="btn" data-pstart="${d.id}" ${prevOk?"":"disabled"}>Empezar ronda</button><span class="rdesc" style="padding:0;white-space:normal">${prevOk?"Arranca el 1.º de la tabla.":"Primero terminá la ronda anterior."}</span></div>`;}
       else{const o=plat(r);const left=platLeft(r);const ch=o.queue[0];
         body=`<div class="plat"><div class="pclock num ${left<=0?"zero":""}" data-pclock="${d.id}">${left<=0?"TIEMPO":fmt(left)}</div>`+
           (o.king?`<div class="pking">👑 Rey: ${flag(o.king)} <b>${o.king}</b></div>`:
@@ -393,8 +399,8 @@ function renderRondas(){const R=S.rondas||{};
           TEAMS.map(k=>`<div class="rrow">${flag(k)}<b>${k}</b><span class="rdesc" style="padding:0;margin-left:auto">${o.king===k?"Rey":""}</span><span class="rpts">${pts[k]?"+"+pts[k]:""}</span></div>`).join("");}
       return head+ordTxt+safe+body+foot(done?"Ronda completa":r.order?"En juego":"Sin empezar")+`</div>`;}
     const teams=r.teams||{A:[ord[0],ord[3]],B:[ord[1],ord[2]]};
-    const body=["A","B"].map(e=>`<div class="rrow"><b>Equipo ${e}</b>${teams[e].map(k=>flag(k)+`<b>${k}</b>`).join(" ")}<div class="seg"><button data-rw="${e}" class="${r.win===e?"on":""}">Ganó</button></div></div>`).join("")+
-      TEAMS.map(k=>`<div class="rrow">${flag(k)}<b>${k}</b><span class="rdesc" style="padding:0">Choques: ${(r.choques||{})[k]||0}</span><div class="seg"><button data-ch="${k}" data-chd="-1" aria-label="Quitar choque a ${k}">−</button><button data-ch="${k}" data-chd="1" aria-label="Choque ganado por ${k}">+ choque</button></div><span class="rpts">${pts[k]?"+"+pts[k]:""}</span></div>`).join("");
+    const body=["A","B"].map(e=>`<div class="rrow"><b class="tlbl">Equipo ${e}</b>${teams[e].map(k=>flag(k)+`<b>${k}</b>`).join(" ")}<div class="seg"><button data-rw="${e}" class="${r.win===e?"on":""}">Ganó</button></div></div>`).join("")+
+      TEAMS.map(k=>`<div class="rrow">${flag(k)}<b>${k}</b><span class="rdesc" style="padding:0">Choques: ${(r.choques||{})[k]||0}</span><div class="seg"><button data-ch="${k}" data-chd="-1" aria-label="Quitar choque a ${k}">−</button><button data-ch="${k}" data-chd="1" aria-label="Choque ganado por ${k}">+1</button></div><span class="rpts">${pts[k]?"+"+pts[k]:""}</span></div>`).join("");
     return head+ordTxt+safe+body+foot(done?"Ronda completa":"Falta marcar el equipo ganador")+`</div>`;}).join("");}
 function renderNav(){const v=(location.hash||"#vivo").slice(1);document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
   document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
@@ -449,7 +455,7 @@ function renderBracket(){
 function renderSettings(){
   document.querySelectorAll("#segOrder button").forEach(b=>b.classList.toggle("on",b.dataset.o===S.order));
   document.querySelectorAll("#segProt button").forEach(b=>b.classList.toggle("on",(b.dataset.prot==="1")===(S.protESP!==false)));
-  $("dur").value=String(S.duration);
+  $("durC").value=String(S.durC||180);$("durE").value=String(S.durE||300);
   if(!document.activeElement||!document.activeElement.dataset.name){
     $("names").innerHTML=TEAMS.map(k=>`<div class="trow">${flag(k)}<label style="flex:1">${k} · ${COUNTRY[k]}<input id="n-${k}" data-name="${k}" placeholder="Nombre del luchador" value="${esc(S.names[k])}" maxlength="30"></label></div>`).join("");}
 }
@@ -483,11 +489,12 @@ document.addEventListener("click",ev=>{
     if(id==="combat"){sec=remaining();commit(()=>{const t=S.timer;if(!t.run){t.start=Date.now();t.by=DEV;t.run=true;}});iosTimer(sec);}
     else{const r0=(S.rondas||{})[id];sec=platLeft(r0);commit(()=>{const r=(S.rondas||{})[id];if(!r)return;const t=r.t=r.t||{run:false,start:0,acc:0};if(!t.run){t.start=Date.now();t.by=DEV;t.run=true;}});iosTimer(sec);}
     return;}
-  if(b.id==="resetBtn"){ask("¿Reiniciar el torneo? Se borran todos los puntos y resultados.",()=>commit(()=>{const keep={order:S.order,duration:S.duration,names:S.names,rev:S.rev,protESP:S.protESP};S=Object.assign(fresh(),keep);}));return;}
+  if(b.id==="resetBtn"){ask("¿Reiniciar el torneo? Se borran todos los puntos y resultados.",()=>commit(()=>{const keep={order:S.order,ordT:true,durC:S.durC,durE:S.durE,names:S.names,rev:S.rev,protESP:S.protESP};S=Object.assign(fresh(),keep);}));return;}
 });
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)document.body.classList.remove("tv");});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.body.classList.remove("tv");});
-$("dur").addEventListener("change",e=>commit(()=>{S.duration=+e.target.value;}));
+$("durC").addEventListener("change",e=>commit(()=>{S.durC=+e.target.value;}));
+$("durE").addEventListener("change",e=>commit(()=>{S.durE=+e.target.value;}));
 document.addEventListener("change",e=>{const ds=e.target.dataset||{};if(!ds.vk)return;const v=e.target.value?+e.target.value:null;commit(()=>{S.rondas=S.rondas||{};const r=S.rondas.R1=S.rondas.R1||{};r.votes=r.votes||{};const x=r.votes[ds.vk]=r.votes[ds.vk]||{};if(v)x[ds.vv]=v;else delete x[ds.vv];});});
 document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.name;if(k)commit(()=>{S.names[k]=e.target.value.trim().slice(0,30);});});
 function ask(t,yes){const d=$("dlg");$("dlgText").textContent=t;$("dlgYes").onclick=()=>{d.close();yes();};$("dlgNo").onclick=()=>d.close();try{d.showModal();}catch(e){}}
