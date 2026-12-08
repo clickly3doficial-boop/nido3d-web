@@ -164,7 +164,7 @@ td.pts{font-size:19px;font-weight:700;color:var(--accent)}
 <section class="view" id="v-tabla">
   <div class="card"><h3>Tabla de posiciones · Clasificación</h3>
     <div class="wrapx"><table><thead><tr><th>#</th><th>Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>PF</th><th>PC</th><th>DIF</th><th>RND</th><th>PTS</th></tr></thead><tbody id="tbody"></tbody></table></div>
-    <p class="note">RND = puntos de las 4 rondas: habilidades (promedio de 1 a 10) y plataformas (+3 por sacar, +2 al rey). <b>PROPUESTA (no oficial):</b> guerra (+2 por choque, +3 a cada ganador) y combates (victoria 10, empate 5, derrota 0). Desempate: habilidades y después el combate entre ellos.</p>
+    <p class="note">RND = puntos de las 4 rondas: habilidades (promedio de 1 a 10) y plataformas (1 punto por cada rival que sacás). <b>PROPUESTA (no oficial):</b> guerra (+2 por choque, +3 a cada ganador) y combates (victoria 10, empate 5, derrota 0). Desempate: habilidades y después el combate entre ellos.</p>
   </div>
   <div class="card"><h3>Resultados C1–C6</h3><div class="results" id="results"></div></div>
 </section>
@@ -277,27 +277,26 @@ const ORDERS={A:[["USA","ESP"],["BRS","EGP"],["USA","BRS"],["ESP","EGP"],["USA",
 const ACTIONS=[{k:"torso",n:"Torso",clas:1,elim:1},{k:"cabeza",n:"Cabeza",clas:0,elim:0,v:1},{k:"bajo",n:"Bajo",clas:0,elim:0,v:1},
                {k:"derribo",n:"Derribo",clas:null,elim:10},{k:"sacar",n:"Sacar",clas:null,elim:10},{k:"pie",n:"1 pie fuera",clas:null,elim:5}];
 const RONDAS=[{id:"R1",n:"Ronda de habilidades",kind:"votes",how:"Cada país muestra su habilidad. Cargá el voto de cada persona, del 1 al 10.",pts:"Suma el promedio de sus 5 votos."},
-{id:"R2",n:"Plataforma 2×2",kind:"plat",how:"Uno defiende arriba y otro entra a desafiar. Tocá quién ganó: el que pierde va al final de la fila. Dura 5 minutos.",pts:"+3 por sacar a alguien · +2 al rey (el que está arriba cuando termina el reloj)."},
-{id:"R3",n:"Plataforma 4×4",kind:"plat",how:"Igual que la 2×2, en el tatami grande. Dura 5 minutos.",pts:"+3 por sacar a alguien · +2 al rey."},
+{id:"R2",n:"Plataforma 2×2",kind:"plat",how:"Uno defiende arriba y otro entra a desafiar. Tocá quién ganó: el que pierde va al final de la fila. Dura 5 minutos.",pts:"1 punto por cada rival que sacás de la plataforma."},
+{id:"R3",n:"Plataforma 4×4",kind:"plat",how:"Igual que la 2×2, en el tatami grande. Dura 5 minutos.",pts:"1 punto por cada rival que sacás."},
 {id:"R4",n:"Guerra de choques",kind:"team",how:"Equipo A (1.º y 4.º) contra Equipo B (2.º y 3.º). Sumá cada choque ganado y al final marcá qué equipo ganó.",pts:"+2 por choque · +3 a cada uno del equipo ganador."}];
-const PLAT_SEC=300,P_SACAR=3,P_REY=2,P_CHOQUE=2,P_GUERRA=3,P_WIN=10,P_TIE=5,TEAMPTS=P_GUERRA;
+const PLAT_SEC=300,P_SACAR=1,P_CHOQUE=2,P_GUERRA=3,P_WIN=10,P_TIE=5,TEAMPTS=P_GUERRA;
 const RPTS={1:4,2:3,3:2,4:1};
 const VOTERS=k=>[["PIA","Pía"],["EMMA","Emma"],...TEAMS.filter(x=>x!==k).map(x=>[x,x])];
 function votePts(r,k){const v=Object.values(((r||{}).votes||{})[k]||{}).filter(n=>n>=1);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):0;}
 function voteAvg(r,k){const v=Object.values(((r||{}).votes||{})[k]||{}).filter(n=>n>=1);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0;}
-function plat(r){const o={top:null,queue:[],pts:{},streak:0,king:null,duels:0};TEAMS.forEach(k=>o.pts[k]=0);if(!r||!r.order)return o;
+function plat(r){const o={top:null,queue:[],pts:{},done:false,duels:0};TEAMS.forEach(k=>o.pts[k]=0);if(!r||!r.order)return o;
   o.top=r.order[0];o.queue=r.order.slice(1);
-  for(const w of r.log||[]){if(o.king)break;const ch=o.queue[0];if(!ch)break;o.duels++;o.pts[w]+=P_SACAR;
-    if(w===o.top){o.streak++;o.queue=o.queue.slice(1).concat(ch);}else{o.queue=o.queue.slice(1).concat(o.top);o.top=ch;o.streak=1;}
-    if(o.streak>=3)o.king=o.top;}
-  if(!o.king&&r.ended)o.king=o.top;if(o.king)o.pts[o.king]+=P_REY;return o;}
+  for(const w of r.log||[]){const ch=o.queue[0];if(!ch)break;o.duels++;o.pts[w]+=P_SACAR;
+    if(w===o.top){o.queue=o.queue.slice(1).concat(ch);}else{o.queue=o.queue.slice(1).concat(o.top);o.top=ch;}}
+  o.done=!!r.ended;return o;}
 function platLeft(r){if(!r||!r.t)return PLAT_SEC;const e=r.t.acc+runSec(r.t);return Math.min(PLAT_SEC,Math.max(0,PLAT_SEC-e));}
 function rondaPts(d){const r=(S.rondas||{})[d.id],p={};TEAMS.forEach(k=>p[k]=0);if(!r)return p;
   if(d.kind==="votes")TEAMS.forEach(k=>p[k]=votePts(r,k));
   else if(d.kind==="plat"){const o=plat(r);TEAMS.forEach(k=>p[k]=o.pts[k]);}
   else if(d.kind==="team"){TEAMS.forEach(k=>p[k]=P_CHOQUE*((r.choques||{})[k]||0));if(r.win&&r.teams)(r.teams[r.win]||[]).forEach(k=>p[k]+=P_GUERRA);}
   return p;}
-function rondaDone(d){const r=(S.rondas||{})[d.id];if(!r)return false;if(d.kind==="votes")return TEAMS.every(k=>Object.keys(((r.votes||{})[k])||{}).length>=5);if(d.kind==="plat")return !!plat(r).king;return !!r.win;}
+function rondaDone(d){const r=(S.rondas||{})[d.id];if(!r)return false;if(d.kind==="votes")return TEAMS.every(k=>Object.keys(((r.votes||{})[k])||{}).length>=5);if(d.kind==="plat")return plat(r).done;return !!r.win;}
 function protect(x){return S.protESP!==false&&x&&(x.a==="ESP"||x.b==="ESP");}
 const ELIM=[{id:"SF1",lb:"Semifinal 1",st:"Semifinal · 1.º vs 4.º"},{id:"SF2",lb:"Semifinal 2",st:"Semifinal · 2.º vs 3.º"},{id:"3P",lb:"3.er puesto",st:"Combate por el 3.er puesto"},{id:"F",lb:"Final",st:"Final"}];
 const KEY="bq26-marcador-v1";
@@ -423,10 +422,10 @@ function renderRondas(){const R=S.rondas||{};const cr=curRonda();
       if(!r.order){body=`<div class="rrow"><button class="btn" data-pstart="${d.id}" ${prevOk?"":"disabled"}>Empezar ronda</button><span class="rdesc" style="padding:0;white-space:normal">${prevOk?`Arranca ${ord[0]} arriba (1.º de la tabla).`:"Primero terminá la ronda anterior."}</span></div>`;}
       else{const o=plat(r);const left=platLeft(r);const ch=o.queue[0];
         body=`<div class="plat"><div class="pclock num ${left<=0?"zero":""}" data-pclock="${d.id}">${left<=0?"TIEMPO":fmt(left)}</div>`+
-          (o.king?`<div class="pking">👑 Rey: ${flag(o.king)} <b>${o.king}</b></div>`:
-          `<div class="pq">¿Quién ganó el cruce?</div><div class="pduel"><div>Arriba${o.streak?` · ${o.streak} seguida${o.streak>1?"s":""}`:""}</div><button class="btn" data-pw="${d.id}" data-pk="${o.top}">${flag(o.top)} Ganó ${o.top}</button><div>Entra</div><button class="btn" data-pw="${d.id}" data-pk="${ch}">${flag(ch)} Ganó ${ch}</button></div><div class="rdesc" style="padding:0">Después entran: ${o.queue.slice(1).concat([]).join(" → ")||"—"}</div>`)+
-          `<div class="row ctrl">${o.king?"":`<button class="btn ghost" data-pt="${d.id}">${r.t&&r.t.run?"Pausar":"Iniciar"} reloj</button>${!(r.t&&r.t.run)&&IOS?`<button class="btn ghost" data-ios="${d.id}">Iniciar + temporizador iPhone</button>`:""}<button class="btn ghost" data-pend="${d.id}">Terminar ronda</button>`}<button class="btn ghost" data-pundo="${d.id}" ${(r.log||[]).length||r.ended?"":"disabled"}>Deshacer</button></div></div>`+
-          TEAMS.map(k=>`<div class="rrow">${flag(k)}<b>${k}</b><span class="rdesc" style="padding:0;margin-left:auto">${o.king===k?"Rey":""}</span><span class="rpts">${pts[k]?"+"+pts[k]:""}</span></div>`).join("");}
+          (o.done?`<div class="pking">Ronda terminada</div>`:
+          `<div class="pq">¿Quién ganó el cruce?</div><div class="pduel"><div>Arriba</div><button class="btn" data-pw="${d.id}" data-pk="${o.top}">${flag(o.top)} Ganó ${o.top}</button><div>Entra</div><button class="btn" data-pw="${d.id}" data-pk="${ch}">${flag(ch)} Ganó ${ch}</button></div><div class="rdesc" style="padding:0">Después entran: ${o.queue.slice(1).concat([]).join(" → ")||"—"}</div>`)+
+          `<div class="row ctrl">${o.done?"":`<button class="btn ghost" data-pt="${d.id}">${r.t&&r.t.run?"Pausar":"Iniciar"} reloj</button>${!(r.t&&r.t.run)&&IOS?`<button class="btn ghost" data-ios="${d.id}">Iniciar + temporizador iPhone</button>`:""}<button class="btn ghost" data-pend="${d.id}">Terminar ronda</button>`}<button class="btn ghost" data-pundo="${d.id}" ${(r.log||[]).length||r.ended?"":"disabled"}>Deshacer</button></div></div>`+
+          TEAMS.map(k=>`<div class="rrow">${flag(k)}<b>${k}</b><span class="rdesc" style="padding:0;margin-left:auto">${o.pts[k]?o.pts[k]+" sacado"+(o.pts[k]>1?"s":""):""}</span><span class="rpts">${pts[k]?"+"+pts[k]:""}</span></div>`).join("");}
       return head+ordTxt+safe+body+foot(done?"Ronda completa":r.order?"En juego":"Sin empezar")+`</div>`;}
     const teams=r.teams||{A:[ord[0],ord[3]],B:[ord[1],ord[2]]};
     const body=["A","B"].map(e=>`<div class="rrow"><b class="tlbl">Equipo ${e}</b>${teams[e].map(k=>flag(k)+`<b>${k}</b>`).join(" ")}<div class="seg"><button data-rw="${e}" class="${r.win===e?"on":""}">Ganó</button></div></div>`).join("")+
@@ -508,9 +507,9 @@ document.addEventListener("click",ev=>{
   if(b.dataset.ropen!==undefined){openR=b.dataset.ropen||null;renderRondas();return;}
   const RR=()=>{S.rondas=S.rondas||{};return S.rondas;};
   if(b.dataset.pstart){const id=b.dataset.pstart,idx=RONDAS.findIndex(x=>x.id===id);commit(()=>{RR()[id]={order:rndBefore(idx),log:[],t:{run:false,start:0,acc:0}};});return;}
-  if(b.dataset.pw){const id=b.dataset.pw,k=b.dataset.pk;commit(()=>{const r=RR()[id];if(!r||plat(r).king)return;r.log=(r.log||[]).concat(k);});return;}
+  if(b.dataset.pw){const id=b.dataset.pw,k=b.dataset.pk;commit(()=>{const r=RR()[id];if(!r||plat(r).done)return;r.log=(r.log||[]).concat(k);});return;}
   if(b.dataset.pt){const id=b.dataset.pt;commit(()=>{const r=RR()[id];if(!r)return;const t=r.t=r.t||{run:false,start:0,acc:0};if(t.run){t.acc+=runSec(t);t.run=false;}else{t.start=Date.now();t.by=DEV;t.run=true;}});return;}
-  if(b.dataset.pend){const id=b.dataset.pend;ask("¿Terminar la ronda? El que está arriba queda como rey.",()=>commit(()=>{const r=RR()[id];if(!r)return;r.ended=true;if(r.t&&r.t.run){r.t.acc+=runSec(r.t);r.t.run=false;}}));return;}
+  if(b.dataset.pend){const id=b.dataset.pend;ask("¿Terminar la ronda? Ya no se pueden cargar más cruces.",()=>commit(()=>{const r=RR()[id];if(!r)return;r.ended=true;if(r.t&&r.t.run){r.t.acc+=runSec(r.t);r.t.run=false;}}));return;}
   if(b.dataset.pundo){const id=b.dataset.pundo;commit(()=>{const r=RR()[id];if(!r)return;if(r.ended){r.ended=false;return;}r.log=(r.log||[]).slice(0,-1);});return;}
   if(b.dataset.ch){const k=b.dataset.ch,dlt=+b.dataset.chd;commit(()=>{const r=RR().R4=RR().R4||{};r.choques=r.choques||{};r.choques[k]=Math.max(0,(r.choques[k]||0)+dlt);});return;}
   if(b.dataset.rw){const e=b.dataset.rw;commit(()=>{S.rondas=S.rondas||{};const r=S.rondas.R4=S.rondas.R4||{};if(r.win===e){delete r.win;delete r.teams;return;}const o=rndBefore(3);r.teams=r.teams||{A:[o[0],o[3]],B:[o[1],o[2]]};r.win=e;});return;}
