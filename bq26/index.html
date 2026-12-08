@@ -132,6 +132,7 @@ body.tv .score{font-size:22vw}
 </style>
 <main>
 <section class="view" id="v-vivo">
+  <div class="guide ctrl" id="guideV"></div>
   <div class="chips ctrl" id="chips"></div>
   <div class="board" id="board"></div>
   <p class="msg" id="msg"></p>
@@ -221,12 +222,21 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .pduel .btn{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;white-space:nowrap}
 .rrow .seg button,.rrow .btn,.plat .btn{white-space:nowrap}.rrow .rdesc{white-space:nowrap}.rrow b.tlbl{width:auto;white-space:nowrap;margin-right:4px}
 nav a{white-space:nowrap}.vrow .rpts{margin-left:auto}
+.guide{margin:0 0 16px}.gsteps{display:flex;gap:6px;list-style:none;margin:0 0 10px;padding:0;overflow-x:auto;scrollbar-width:none}
+.gsteps li{font-size:12px;font-weight:600;padding:5px 10px;flex:0 0 auto;border-radius:999px;background:var(--fill);color:var(--mute);white-space:nowrap}
+.gsteps li.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}.gsteps li.now{background:var(--accent);color:#fff}
+.gnow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:18px;background:var(--card,var(--fill));box-shadow:0 0 0 1px var(--line)}
+.gnow span{font-size:16px;letter-spacing:-.01em}.gnow .btn{text-decoration:none}
+.rhead{display:flex;align-items:center;gap:10px;padding:18px 20px 8px}.rhead h3{margin:0;padding:0;flex:1}.rnum{width:28px;height:28px;border-radius:50%;background:var(--fill);display:grid;place-items:center;font-weight:700;font-size:14px;flex:0 0 auto}
+.rst{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--fill);color:var(--mute);white-space:nowrap}.rst.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}.rst.now{background:var(--accent);color:#fff}
+.rhow{display:grid;gap:8px;padding:4px 20px 14px}.rhow div{display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.35}.rhow b{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.rclosed{opacity:.85}.pq{font-weight:700;font-size:15px;text-align:center}
 .rpts{width:52px;text-align:right;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
 .rfoot{display:flex;justify-content:space-between;align-items:center;padding:10px 20px 16px;font-size:13px;color:var(--mute)}
 .safe{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok);letter-spacing:0}
 </style>
 <section class="view" id="v-rondas">
-  <p class="note" style="padding:0 4px 14px"><b>Rondas oficiales:</b> habilidades, plataforma 2×2, plataforma 4×4 y guerra de choques, en ese orden. Después vienen C1–C6, las semis y la final. <b>PROPUESTA (no oficial):</b> guerra +2 por choque y +3 a cada ganador.</p>
+  <div class="guide" id="guideR"></div>
   <div class="rgrid" id="rondas"></div>
 </section>
 
@@ -266,10 +276,10 @@ const ORDERS={A:[["USA","ESP"],["BRS","EGP"],["USA","BRS"],["ESP","EGP"],["USA",
               N:[["BRS","EGP"],["USA","ESP"],["ESP","EGP"],["USA","BRS"],["ESP","BRS"],["USA","EGP"]]};
 const ACTIONS=[{k:"torso",n:"Torso",clas:1,elim:1},{k:"cabeza",n:"Cabeza",clas:0,elim:0,v:1},{k:"bajo",n:"Bajo",clas:0,elim:0,v:1},
                {k:"derribo",n:"Derribo",clas:null,elim:10},{k:"sacar",n:"Sacar",clas:null,elim:10},{k:"pie",n:"1 pie fuera",clas:null,elim:5}];
-const RONDAS=[{id:"R1",n:"Ronda de habilidades",d:"Cada país presenta su habilidad. Votan Pía, Emma y los otros 3 competidores, del 1 al 10. A la tabla va el promedio de los votos.",kind:"votes"},
-{id:"R2",n:"Plataforma 2×2",d:"5 minutos. Empieza el 1.º de la tabla; el que gana se queda arriba y entra el siguiente. El que pierde va al final de la fila. +3 por sacar a un rival. Al terminar el tiempo, el que está arriba es el rey (+2). Si alguien le gana a los otros 3 seguidos, es rey antes.",kind:"plat"},
-{id:"R3",n:"Plataforma 4×4",d:"La misma dinámica que la 2×2: 5 minutos, +3 por sacar, +2 al rey.",kind:"plat"},
-{id:"R4",n:"Guerra de choques",d:"1.º y 4.º contra 2.º y 3.º. +2 al ganador de cada choque y +3 a cada integrante del equipo ganador.",kind:"team"}];
+const RONDAS=[{id:"R1",n:"Ronda de habilidades",kind:"votes",how:"Cada país muestra su habilidad. Cargá el voto de cada persona, del 1 al 10.",pts:"Suma el promedio de sus 5 votos."},
+{id:"R2",n:"Plataforma 2×2",kind:"plat",how:"Uno defiende arriba y otro entra a desafiar. Tocá quién ganó: el que pierde va al final de la fila. Dura 5 minutos.",pts:"+3 por sacar a alguien · +2 al rey (el que está arriba cuando termina el reloj)."},
+{id:"R3",n:"Plataforma 4×4",kind:"plat",how:"Igual que la 2×2, en el tatami grande. Dura 5 minutos.",pts:"+3 por sacar a alguien · +2 al rey."},
+{id:"R4",n:"Guerra de choques",kind:"team",how:"Equipo A (1.º y 4.º) contra Equipo B (2.º y 3.º). Sumá cada choque ganado y al final marcá qué equipo ganó.",pts:"+2 por choque · +3 a cada uno del equipo ganador."}];
 const PLAT_SEC=300,P_SACAR=3,P_REY=2,P_CHOQUE=2,P_GUERRA=3,P_WIN=10,P_TIE=5,TEAMPTS=P_GUERRA;
 const RPTS={1:4,2:3,3:2,4:1};
 const VOTERS=k=>[["PIA","Pía"],["EMMA","Emma"],...TEAMS.filter(x=>x!==k).map(x=>[x,x])];
@@ -287,7 +297,7 @@ function rondaPts(d){const r=(S.rondas||{})[d.id],p={};TEAMS.forEach(k=>p[k]=0);
   else if(d.kind==="plat"){const o=plat(r);TEAMS.forEach(k=>p[k]=o.pts[k]);}
   else if(d.kind==="team"){TEAMS.forEach(k=>p[k]=P_CHOQUE*((r.choques||{})[k]||0));if(r.win&&r.teams)(r.teams[r.win]||[]).forEach(k=>p[k]+=P_GUERRA);}
   return p;}
-function rondaDone(d){const r=(S.rondas||{})[d.id];if(!r)return false;if(d.kind==="votes")return TEAMS.every(k=>votePts(r,k)>0);if(d.kind==="plat")return !!plat(r).king;return !!r.win;}
+function rondaDone(d){const r=(S.rondas||{})[d.id];if(!r)return false;if(d.kind==="votes")return TEAMS.every(k=>Object.keys(((r.votes||{})[k])||{}).length>=5);if(d.kind==="plat")return !!plat(r).king;return !!r.win;}
 function protect(x){return S.protESP!==false&&x&&(x.a==="ESP"||x.b==="ESP");}
 const ELIM=[{id:"SF1",lb:"Semifinal 1",st:"Semifinal · 1.º vs 4.º"},{id:"SF2",lb:"Semifinal 2",st:"Semifinal · 2.º vs 3.º"},{id:"3P",lb:"3.er puesto",st:"Combate por el 3.er puesto"},{id:"F",lb:"Final",st:"Final"}];
 const KEY="bq26-marcador-v1";
@@ -375,32 +385,53 @@ async function connect(){
 const $=id=>document.getElementById(id);
 function flag(k,cls){return `<div class="${cls||"mini"}">${FLAGS[k]||""}</div>`;}
 function flash(t){lastMsg=t;$("msg").textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>{lastMsg="";$("msg").textContent="";},3500);}
-function render(){renderNav();renderLive();renderTable();renderBracket();renderRondas();renderSettings();}
+function render(){renderGuide();renderNav();renderLive();renderTable();renderBracket();renderRondas();renderSettings();}
 function rndBefore(idx){const t={};TEAMS.forEach(k=>t[k]=0);RONDAS.slice(0,idx).forEach(d=>{const p=rondaPts(d);TEAMS.forEach(k=>t[k]+=p[k]);});
   const R1=(S.rondas||{}).R1;return TEAMS.slice().sort((a,b)=>t[b]-t[a]||voteAvg(R1,b)-voteAvg(R1,a)||TEAMS.indexOf(a)-TEAMS.indexOf(b));}
-function renderRondas(){const R=S.rondas||{};
+let openR=null;
+function curRonda(){const d=RONDAS.find(x=>!rondaDone(x));return d?d.id:null;}
+function nextMatch(){return allMatches().find(x=>x.a&&x.b&&!(S.matches[x.id]||{}).done)||null;}
+function renderGuide(){const cr=curRonda();const nm=nextMatch();const clasN=clasList().filter(c=>(S.matches[c.id]||{}).done).length;
+  const elimDone=id=>(S.matches[id]||{}).done;
+  const steps=[["Rondas",!cr,!!cr],["C1–C6",clasN===6,!cr&&clasN<6],["Semis",elimDone("SF1")&&elimDone("SF2"),!cr&&clasN===6&&!(elimDone("SF1")&&elimDone("SF2"))],["3.er puesto",elimDone("3P"),false],["Final",elimDone("F"),false]];
+  if(!cr&&clasN===6&&elimDone("SF1")&&elimDone("SF2")){steps[3][2]=!elimDone("3P");steps[4][2]=elimDone("3P")&&!elimDone("F");}
+  const bar=`<ol class="gsteps">${steps.map(([n,ok,now])=>`<li class="${ok?"ok":now?"now":""}">${ok?"✓ ":""}${n}</li>`).join("")}</ol>`;
+  let what,btn="";
+  if(cr){const d=RONDAS.find(x=>x.id===cr),k=RONDAS.indexOf(d)+1;what=`<b>Ahora: ${esc(d.n)}</b> · ronda ${k} de 4`;btn=location.hash==="#rondas"?"":`<a class="btn" href="#rondas">Ir a la ronda</a>`;}
+  else if(nm){const dur=isClas(nm.id)?(S.durC||180):(S.durE||300);what=`<b>Ahora: ${esc(nm.lb)} · ${nm.a} vs ${nm.b}</b> · ${fmt(dur)} min`;btn=S.live===nm.id&&location.hash!=="#rondas"?"":`<button class="btn" data-pick="${nm.id}" data-go="vivo">Abrir combate</button>`;}
+  else{const f=find("F");const w=f&&(S.matches.F||{}).done?winnerOf(f):null;what=w?`<b>🏆 Campeón: ${COUNTRY[w]||w}</b>`:`<b>Esperando resultados</b>`;}
+  const html=bar+`<div class="gnow"><span>${what}</span>${btn}</div>`;
+  ["guideV","guideR"].forEach(id=>{const el=$(id);if(el)el.innerHTML=html;});}
+function renderRondas(){const R=S.rondas||{};const cr=curRonda();
   $("rondas").innerHTML=RONDAS.map((d,idx)=>{const r=R[d.id]||{};const pts=rondaPts(d);const done=rondaDone(d);
     const prevOk=RONDAS.slice(0,idx).every(rondaDone);const ord=rndBefore(idx);
+    const state=done?`<span class="rst ok">✓ Terminada</span>`:d.id===cr?`<span class="rst now">Ahora</span>`:`<span class="rst">Después</span>`;
+    const open=d.id===cr||openR===d.id;
+    const sum=TEAMS.filter(k=>pts[k]).map(k=>`${k} +${pts[k]}`).join(" · ");
+    if(!open)return `<div class="card rclosed"><div class="rhead"><span class="rnum">${idx+1}</span><h3>${esc(d.n)}</h3>${state}</div><p class="rdesc">${done?(sum||"Sin puntos"):"Se juega cuando termine la ronda anterior."}</p><div class="rfoot"><span></span><button class="btn ghost" data-ropen="${d.id}">${done?"Ver o corregir":"Ver"}</button></div></div>`;
+    const head=`<div class="card"><div class="rhead"><span class="rnum">${idx+1}</span><h3>${esc(d.n)}</h3>${state}</div>
+      <div class="rhow"><div><b>Cómo se juega</b><span>${esc(d.how)}</span></div><div><b>Puntos</b><span>${esc(d.pts)}</span></div></div>`;
     const ordTxt=idx===0?"":`<p class="rdesc"><b>Orden${prevOk?"":" (provisorio)"}:</b> ${ord.map((k,i)=>`${i+1}.º ${k}`).join(" · ")}</p>`;
-    const safe=d.kind!=="votes"&&S.protESP!==false?`<p class="rdesc"><span class="safe">Protección ESP</span> sin derribos ni empujones fuertes contra ESP.</p>`:"";
-    const foot=txt=>`<div class="rfoot"><span>${txt}</span><button class="btn ghost" data-rclear="${d.id}">Borrar</button></div>`;
-    const head=`<div class="card"><h3>${esc(d.n)}</h3><p class="rdesc">${esc(d.d)}</p>`;
+    const safe=d.kind!=="votes"&&S.protESP!==false?`<p class="rdesc"><span class="safe">Cuidado con ESP</span> nada de derribos ni empujones fuertes.</p>`:"";
+    const foot=txt=>`<div class="rfoot"><span>${txt}</span><span>${openR===d.id&&d.id!==cr?`<button class="btn ghost" data-ropen="">Cerrar</button> `:""}<button class="btn ghost" data-rclear="${d.id}">Borrar</button></span></div>`;
     if(d.kind==="votes"){
       const body=TEAMS.map(k=>{const v=((r.votes||{})[k])||{};
         return `<div class="rrow vrow">${flag(k)}<b>${k}</b><div class="votes">${VOTERS(k).map(([id,lb])=>`<label><span>${lb}</span><select data-vk="${k}" data-vv="${id}" aria-label="Voto de ${lb} para ${k}"><option value="">–</option>${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}" ${v[id]===n?"selected":""}>${n}</option>`).join("")}</select></label>`).join("")}</div><span class="rpts">${pts[k]?"+"+pts[k]:""}</span></div>`;}).join("");
-      return head+body+foot(done?"Ronda completa":"Faltan votos")+`</div>`;}
+      const miss=TEAMS.reduce((t,k)=>t+5-Object.keys(((r.votes||{})[k])||{}).length,0);
+      return head+body+foot(done?"Ronda completa":`Faltan ${miss} voto${miss===1?"":"s"}`)+`</div>`;}
     if(d.kind==="plat"){let body;
-      if(!r.order){body=`<div class="rrow"><button class="btn" data-pstart="${d.id}" ${prevOk?"":"disabled"}>Empezar ronda</button><span class="rdesc" style="padding:0;white-space:normal">${prevOk?"Arranca el 1.º de la tabla.":"Primero terminá la ronda anterior."}</span></div>`;}
+      if(!r.order){body=`<div class="rrow"><button class="btn" data-pstart="${d.id}" ${prevOk?"":"disabled"}>Empezar ronda</button><span class="rdesc" style="padding:0;white-space:normal">${prevOk?`Arranca ${ord[0]} arriba (1.º de la tabla).`:"Primero terminá la ronda anterior."}</span></div>`;}
       else{const o=plat(r);const left=platLeft(r);const ch=o.queue[0];
         body=`<div class="plat"><div class="pclock num ${left<=0?"zero":""}" data-pclock="${d.id}">${left<=0?"TIEMPO":fmt(left)}</div>`+
           (o.king?`<div class="pking">👑 Rey: ${flag(o.king)} <b>${o.king}</b></div>`:
-          `<div class="pduel"><div>Arriba${o.streak?` · ${o.streak} seguida${o.streak>1?"s":""}`:""}</div><button class="btn" data-pw="${d.id}" data-pk="${o.top}">${flag(o.top)} Ganó ${o.top}</button><div>Entra</div><button class="btn" data-pw="${d.id}" data-pk="${ch}">${flag(ch)} Ganó ${ch}</button></div><div class="rdesc" style="padding:0">Fila: ${o.queue.join(" → ")}</div>`)+
+          `<div class="pq">¿Quién ganó el cruce?</div><div class="pduel"><div>Arriba${o.streak?` · ${o.streak} seguida${o.streak>1?"s":""}`:""}</div><button class="btn" data-pw="${d.id}" data-pk="${o.top}">${flag(o.top)} Ganó ${o.top}</button><div>Entra</div><button class="btn" data-pw="${d.id}" data-pk="${ch}">${flag(ch)} Ganó ${ch}</button></div><div class="rdesc" style="padding:0">Después entran: ${o.queue.slice(1).concat([]).join(" → ")||"—"}</div>`)+
           `<div class="row ctrl">${o.king?"":`<button class="btn ghost" data-pt="${d.id}">${r.t&&r.t.run?"Pausar":"Iniciar"} reloj</button>${!(r.t&&r.t.run)&&IOS?`<button class="btn ghost" data-ios="${d.id}">Iniciar + temporizador iPhone</button>`:""}<button class="btn ghost" data-pend="${d.id}">Terminar ronda</button>`}<button class="btn ghost" data-pundo="${d.id}" ${(r.log||[]).length||r.ended?"":"disabled"}>Deshacer</button></div></div>`+
           TEAMS.map(k=>`<div class="rrow">${flag(k)}<b>${k}</b><span class="rdesc" style="padding:0;margin-left:auto">${o.king===k?"Rey":""}</span><span class="rpts">${pts[k]?"+"+pts[k]:""}</span></div>`).join("");}
       return head+ordTxt+safe+body+foot(done?"Ronda completa":r.order?"En juego":"Sin empezar")+`</div>`;}
     const teams=r.teams||{A:[ord[0],ord[3]],B:[ord[1],ord[2]]};
     const body=["A","B"].map(e=>`<div class="rrow"><b class="tlbl">Equipo ${e}</b>${teams[e].map(k=>flag(k)+`<b>${k}</b>`).join(" ")}<div class="seg"><button data-rw="${e}" class="${r.win===e?"on":""}">Ganó</button></div></div>`).join("")+
-      TEAMS.map(k=>`<div class="rrow">${flag(k)}<b>${k}</b><span class="rdesc" style="padding:0">Choques: ${(r.choques||{})[k]||0}</span><div class="seg"><button data-ch="${k}" data-chd="-1" aria-label="Quitar choque a ${k}">−</button><button data-ch="${k}" data-chd="1" aria-label="Choque ganado por ${k}">+1</button></div><span class="rpts">${pts[k]?"+"+pts[k]:""}</span></div>`).join("");
+      `<p class="rdesc" style="padding-top:10px"><b>Choques ganados</b></p>`+
+      TEAMS.map(k=>`<div class="rrow">${flag(k)}<b>${k}</b><span class="rdesc" style="padding:0">${(r.choques||{})[k]||0}</span><div class="seg"><button data-ch="${k}" data-chd="-1" aria-label="Quitar choque a ${k}">−</button><button data-ch="${k}" data-chd="1" aria-label="Choque ganado por ${k}">+1</button></div><span class="rpts">${pts[k]?"+"+pts[k]:""}</span></div>`).join("");
     return head+ordTxt+safe+body+foot(done?"Ronda completa":"Falta marcar el equipo ganador")+`</div>`;}).join("");}
 function renderNav(){const v=(location.hash||"#vivo").slice(1);document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
   document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
@@ -411,7 +442,7 @@ function renderLive(){
     const sub=can?`${x.a} vs ${x.b}`:"Por definir";const tag=mm?.done?` · ${score(x.id,0)}–${score(x.id,1)}`:S.live===x.id?" · en vivo":"";
     return `<button class="chip ${st} ${S.live===x.id?"sel":""}" data-pick="${x.id}" ${can?"":"disabled"}><b>${esc(x.lb)}</b><span>${esc(sub+tag)}</span></button>`;}).join("");
   const x=S.live?find(S.live):null;
-  if(!x||!x.a){$("board").innerHTML=`<div class="mid" style="grid-column:1/-1;padding:40px"><div class="lbl">Elegí un combate</div><div class="stage">Tocá un combate arriba para abrir el marcador</div></div>`;$("matchBtns").innerHTML="";$("log").innerHTML="";return;}
+  if(!x||!x.a){$("board").innerHTML=`<div class="mid" style="grid-column:1/-1;padding:40px"><div class="lbl">${curRonda()?"Primero, las rondas":"Elegí un combate"}</div><div class="stage">${curRonda()?"Los cruces C1–C6 de arriba son provisorios: se arman con la tabla cuando terminen las 4 rondas.":"Tocá “Abrir combate” o un combate de arriba."}</div></div>`;$("matchBtns").innerHTML="";$("log").innerHTML="";return;}
   const mm=m(x.id),sa=score(x.id,0),sb=score(x.id,1),clas=isClas(x.id);
   const side=(k,i,sc,lead)=>`<div class="side ${lead?"lead":""}"><div class="head"><div class="flagbig">${FLAGS[k]}</div>
     <div class="who"><span class="code">${k}</span><span class="fname">${esc(S.names[k]||COUNTRY[k])}</span></div></div>
@@ -463,6 +494,7 @@ function renderSettings(){
 /* ---------- acciones ---------- */
 document.addEventListener("click",ev=>{
   const b=ev.target.closest("button");if(!b)return;
+  if(b.dataset.pick&&b.dataset.go){location.hash="#"+b.dataset.go;}
   if(b.dataset.pick){const id=b.dataset.pick;if(S.live===id)return;commit(()=>{S.live=id;m(id);S.timer={run:false,start:0,acc:0};});return;}
   if(b.dataset.act){const id=S.live;commit(()=>m(id).ev.push({s:+b.dataset.side,k:b.dataset.act,t:Math.round(elapsed())}));return;}
   if(b.dataset.t==="toggle"){commit(()=>{const t=S.timer;if(t.run){t.acc=elapsed();t.run=false;}else{t.start=Date.now();t.by=DEV;t.run=true;}});return;}
@@ -473,6 +505,7 @@ document.addEventListener("click",ev=>{
   if(b.dataset.do==="reopen"){commit(()=>{m(S.live).done=false;});return;}
   if(b.dataset.o){commit(()=>{S.order=b.dataset.o;});return;}
   if(b.dataset.prot){commit(()=>{S.protESP=b.dataset.prot==="1";});return;}
+  if(b.dataset.ropen!==undefined){openR=b.dataset.ropen||null;renderRondas();return;}
   const RR=()=>{S.rondas=S.rondas||{};return S.rondas;};
   if(b.dataset.pstart){const id=b.dataset.pstart,idx=RONDAS.findIndex(x=>x.id===id);commit(()=>{RR()[id]={order:rndBefore(idx),log:[],t:{run:false,start:0,acc:0}};});return;}
   if(b.dataset.pw){const id=b.dataset.pw,k=b.dataset.pk;commit(()=>{const r=RR()[id];if(!r||plat(r).king)return;r.log=(r.log||[]).concat(k);});return;}
@@ -498,7 +531,7 @@ $("durE").addEventListener("change",e=>commit(()=>{S.durE=+e.target.value;}));
 document.addEventListener("change",e=>{const ds=e.target.dataset||{};if(!ds.vk)return;const v=e.target.value?+e.target.value:null;commit(()=>{S.rondas=S.rondas||{};const r=S.rondas.R1=S.rondas.R1||{};r.votes=r.votes||{};const x=r.votes[ds.vk]=r.votes[ds.vk]||{};if(v)x[ds.vv]=v;else delete x[ds.vv];});});
 document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.name;if(k)commit(()=>{S.names[k]=e.target.value.trim().slice(0,30);});});
 function ask(t,yes){const d=$("dlg");$("dlgText").textContent=t;$("dlgYes").onclick=()=>{d.close();yes();};$("dlgNo").onclick=()=>d.close();try{d.showModal();}catch(e){}}
-window.addEventListener("hashchange",renderNav);
+window.addEventListener("hashchange",()=>{renderGuide();renderNav();});
 let AC=null;function unlockAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();}catch(e){}}
 document.addEventListener("pointerdown",unlockAudio,{once:false,passive:true});
 function iosTap(){try{let l=document.getElementById("hapLbl");if(!l){const i=document.createElement("input");i.type="checkbox";i.setAttribute("switch","");i.id="hapSw";i.style.cssText="position:fixed;opacity:0;pointer-events:none;width:1px;height:1px";
