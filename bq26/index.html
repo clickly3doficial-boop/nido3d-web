@@ -164,7 +164,7 @@ td.pts{font-size:19px;font-weight:700;color:var(--accent)}
 <section class="view" id="v-tabla">
   <div class="card"><h3>Tabla de posiciones · Clasificación</h3>
     <div class="wrapx"><table><thead><tr><th>#</th><th>Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>PF</th><th>PC</th><th>DIF</th><th>RND</th><th>PTS</th></tr></thead><tbody id="tbody"></tbody></table></div>
-    <p class="note">RND = puntos de las 4 rondas: habilidades (promedio de 1 a 10) y plataformas (1 punto por cada rival que sacás). <b>PROPUESTA (no oficial):</b> guerra (+2 por choque, +3 a cada ganador) y combates (victoria 10, empate 5, derrota 0). Desempate: habilidades y después el combate entre ellos.</p>
+    <p class="note">RND = puntos de las 4 rondas: habilidades (promedio de 1 a 10) y plataformas (1 punto por cada rival que sacás). <b>PROPUESTA (no oficial):</b> guerra (1 punto por cada punto que hace) y combates (victoria 10, empate 5, derrota 0). Desempate: habilidades y después el combate entre ellos.</p>
   </div>
   <div class="card"><h3>Resultados C1–C6</h3><div class="results" id="results"></div></div>
 </section>
@@ -231,6 +231,12 @@ nav a{white-space:nowrap}.vrow .rpts{margin-left:auto}
 .rst{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--fill);color:var(--mute);white-space:nowrap}.rst.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}.rst.now{background:var(--accent);color:#fff}
 .rhow{display:grid;gap:8px;padding:4px 20px 14px}.rhow div{display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.35}.rhow b{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
 .rclosed{opacity:.85}.pq{font-weight:700;font-size:15px;text-align:center}
+.acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 16px}
+.act.minus em{color:#ff453a}.act.ycard{background:#ffd60a!important;color:#1d1d1f!important;font-weight:700}.act.rcard{background:#ff3b30!important;color:#fff!important;font-weight:700}
+.card-y,.card-r{display:inline-block;width:.55em;height:.75em;border-radius:.08em;margin-left:.3em;vertical-align:baseline;font-size:.8em;color:#1d1d1f;text-align:center;line-height:.75em}
+.card-y{background:#ffd60a}.card-r{background:#ff3b30}
+body.tv .acts.ctrl,body.tv .acts2.ctrl{display:grid!important}body.tv .mid .row.ctrl,body.tv #matchBtns{display:flex!important}
+body.tv .act{font-size:1.1vw;padding:.8vw .4vw}body.tv .act em{font-size:1.8vw}
 .rpts{width:52px;text-align:right;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
 .rfoot{display:flex;justify-content:space-between;align-items:center;padding:10px 20px 16px;font-size:13px;color:var(--mute)}
 .safe{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok);letter-spacing:0}
@@ -279,8 +285,8 @@ const ACTIONS=[{k:"torso",n:"Torso",clas:1,elim:1},{k:"cabeza",n:"Cabeza",clas:0
 const RONDAS=[{id:"R1",n:"Ronda de habilidades",kind:"votes",how:"Cada país muestra su habilidad. Cargá el voto de cada persona, del 1 al 10.",pts:"Suma el promedio de sus 5 votos."},
 {id:"R2",n:"Plataforma 2×2",kind:"plat",how:"Uno defiende arriba y otro entra a desafiar. Tocá quién ganó: el que pierde va al final de la fila. Dura 5 minutos.",pts:"1 punto por cada rival que sacás de la plataforma."},
 {id:"R3",n:"Plataforma 4×4",kind:"plat",how:"Igual que la 2×2, en el tatami grande. Dura 5 minutos.",pts:"1 punto por cada rival que sacás."},
-{id:"R4",n:"Guerra de choques",kind:"team",how:"Equipo A (1.º y 4.º) contra Equipo B (2.º y 3.º). Sumá cada choque ganado y al final marcá qué equipo ganó.",pts:"+2 por choque · +3 a cada uno del equipo ganador."}];
-const PLAT_SEC=300,P_SACAR=1,P_CHOQUE=2,P_GUERRA=3,P_WIN=10,P_TIE=5,TEAMPTS=P_GUERRA;
+{id:"R4",n:"Guerra de choques",kind:"team",how:"Equipo A (1.º y 4.º) contra Equipo B (2.º y 3.º), a los choques. Cada vez que un país hace un punto, tocá +1. Al final, Terminar ronda.",pts:"1 punto en la tabla por cada punto que hace."}];
+const PLAT_SEC=300,P_SACAR=1,P_GPT=1,P_WIN=10,P_TIE=5;
 const RPTS={1:4,2:3,3:2,4:1};
 const VOTERS=k=>[["PIA","Pía"],["EMMA","Emma"],...TEAMS.filter(x=>x!==k).map(x=>[x,x])];
 function votePts(r,k){const v=Object.values(((r||{}).votes||{})[k]||{}).filter(n=>n>=1);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):0;}
@@ -294,9 +300,9 @@ function platLeft(r){if(!r||!r.t)return PLAT_SEC;const e=r.t.acc+runSec(r.t);ret
 function rondaPts(d){const r=(S.rondas||{})[d.id],p={};TEAMS.forEach(k=>p[k]=0);if(!r)return p;
   if(d.kind==="votes")TEAMS.forEach(k=>p[k]=votePts(r,k));
   else if(d.kind==="plat"){const o=plat(r);TEAMS.forEach(k=>p[k]=o.pts[k]);}
-  else if(d.kind==="team"){TEAMS.forEach(k=>p[k]=P_CHOQUE*((r.choques||{})[k]||0));if(r.win&&r.teams)(r.teams[r.win]||[]).forEach(k=>p[k]+=P_GUERRA);}
+  else if(d.kind==="team"){TEAMS.forEach(k=>p[k]=P_GPT*((r.choques||{})[k]||0));}
   return p;}
-function rondaDone(d){const r=(S.rondas||{})[d.id];if(!r)return false;if(d.kind==="votes")return TEAMS.every(k=>Object.keys(((r.votes||{})[k])||{}).length>=5);if(d.kind==="plat")return plat(r).done;return !!r.win;}
+function rondaDone(d){const r=(S.rondas||{})[d.id];if(!r)return false;if(d.kind==="votes")return TEAMS.every(k=>Object.keys(((r.votes||{})[k])||{}).length>=5);if(d.kind==="plat")return plat(r).done;return !!r.ended;}
 function protect(x){return S.protESP!==false&&x&&(x.a==="ESP"||x.b==="ESP");}
 const ELIM=[{id:"SF1",lb:"Semifinal 1",st:"Semifinal · 1.º vs 4.º"},{id:"SF2",lb:"Semifinal 2",st:"Semifinal · 2.º vs 3.º"},{id:"3P",lb:"3.er puesto",st:"Combate por el 3.er puesto"},{id:"F",lb:"Final",st:"Final"}];
 const KEY="bq26-marcador-v1";
@@ -310,8 +316,10 @@ try{const c=JSON.parse(localStorage.getItem(KEY)||"null");if(c&&c.matches)S=migr
 function migrate(x){if(x&&!x.dur5){x.dur5=true;}if(x&&!x.durC){x.durC=180;x.durE=300;}if(x&&!x.ordT){x.order="T";x.ordT=true;}if(x&&x.rondasOf!==2){x.rondas={};x.rondasOf=2;}return x;}
 function m(id){return S.matches[id]||(S.matches[id]={ev:[],done:false});}
 function isClas(id){return !/^(SF1|SF2|3P|F)$/.test(id);}
-function score(id,side){const mm=S.matches[id];if(!mm)return 0;const st=isClas(id)?"clas":"elim";
-  return mm.ev.filter(e=>e.s===side).reduce((t,e)=>{const a=ACTIONS.find(x=>x.k===e.k);return t+((a&&a[st])||0);},0);}
+function score(id,side){const mm=S.matches[id];if(!mm)return 0;const st=isClas(id)?"clas":"elim";const stack=[];let t=0;
+  for(const e of mm.ev){if(e.s!==side)continue;if(e.k==="anular"){const v=stack.pop();if(v)t-=v;continue;}
+    const a=ACTIONS.find(x=>x.k===e.k);const v=(a&&a[st])||0;if(v>0){stack.push(v);t+=v;}}return t;}
+function cardsOf(id,side){const mm=S.matches[id];const ev=(mm&&mm.ev)||[];return{y:ev.filter(e=>e.s===side&&e.k==="amarilla").length,r:ev.some(e=>e.s===side&&e.k==="roja")};}
 function tableOrder(){const r=rndBefore(RONDAS.length);return [[r[0],r[3]],[r[1],r[2]],[r[0],r[2]],[r[1],r[3]],[r[2],r[3]],[r[0],r[1]]];}
 function clasList(){return (S.order==="T"||!ORDERS[S.order]?tableOrder():ORDERS[S.order]).map((p,i)=>({id:pairId(p[0],p[1]),lb:"C"+(i+1),a:p[0],b:p[1],st:"Clasificación · C"+(i+1)}));}
 function standings(){
@@ -320,12 +328,12 @@ function standings(){
   TEAMS.forEach(k=>t[k].pts=t[k].rnd);
   clasList().forEach(c=>{const mm=S.matches[c.id];if(!mm||!mm.done)return;const sa=score(c.id,0),sb=score(c.id,1),A=t[c.a],B=t[c.b];
     A.pj++;B.pj++;A.pf+=sa;A.pc+=sb;B.pf+=sb;B.pc+=sa;
-    if(sa>sb){A.g++;B.p++;A.pts+=P_WIN}else if(sb>sa){B.g++;A.p++;B.pts+=P_WIN}else{A.e++;B.e++;A.pts+=P_TIE;B.pts+=P_TIE}});
+    const w=winnerOf(c);if(w===c.a){A.g++;B.p++;A.pts+=P_WIN}else if(w===c.b){B.g++;A.p++;B.pts+=P_WIN}else{A.e++;B.e++;A.pts+=P_TIE;B.pts+=P_TIE}});
   const h2h=(x,y)=>{const c=clasList().find(c=>(c.a===x&&c.b===y)||(c.a===y&&c.b===x));if(!c||!S.matches[c.id]?.done)return 0;
     const w=winnerOf(c);return w===x?-1:w===y?1:0;};
   const R1=(S.rondas||{}).R1;return Object.values(t).sort((x,y)=>y.pts-x.pts||voteAvg(R1,y.k)-voteAvg(R1,x.k)||h2h(x.k,y.k)||(y.pf-y.pc)-(x.pf-x.pc)||y.pf-x.pf||x.k.localeCompare(y.k));
 }
-function winnerOf(c){const sa=score(c.id,0),sb=score(c.id,1);return sa>sb?c.a:sb>sa?c.b:null;}
+function winnerOf(c){const red=((S.matches[c.id]||{}).ev||[]).find(e=>e.k==="roja");if(red)return red.s?c.a:c.b;const sa=score(c.id,0),sb=score(c.id,1);return sa>sb?c.a:sb>sa?c.b:null;}
 function clasDone(){return clasList().every(c=>S.matches[c.id]?.done);}
 function elimList(){
   const out=ELIM.map(e=>({...e,a:null,b:null}));
@@ -436,10 +444,11 @@ function renderRondas(){const R=S.rondas||{};const cr=curRonda();
           TEAMS.map(k=>`<div class="rrow">${flag(k)}<b>${k}</b><span class="rdesc" style="padding:0;margin-left:auto">${o.pts[k]?o.pts[k]+" sacado"+(o.pts[k]>1?"s":""):""}</span><span class="rpts">${pts[k]?"+"+pts[k]:""}</span></div>`).join("");}
       return head+ordTxt+safe+body+foot(done?"Ronda completa":r.order?"En juego":"Sin empezar")+`</div>`;}
     const teams=r.teams||{A:[ord[0],ord[3]],B:[ord[1],ord[2]]};
-    const body=["A","B"].map(e=>`<div class="rrow"><b class="tlbl">Equipo ${e}</b>${teams[e].map(k=>flag(k)+`<b>${k}</b>`).join(" ")}<div class="seg"><button data-rw="${e}" class="${r.win===e?"on":""}">Ganó</button></div></div>`).join("")+
-      `<p class="rdesc" style="padding-top:10px"><b>Choques ganados</b></p>`+
-      TEAMS.map(k=>`<div class="rrow">${flag(k)}<b>${k}</b><span class="rdesc" style="padding:0">${(r.choques||{})[k]||0}</span><div class="seg"><button data-ch="${k}" data-chd="-1" aria-label="Quitar choque a ${k}">−</button><button data-ch="${k}" data-chd="1" aria-label="Choque ganado por ${k}">+1</button></div><span class="rpts">${pts[k]?"+"+pts[k]:""}</span></div>`).join("");
-    return head+ordTxt+safe+body+foot(done?"Ronda completa":"Falta marcar el equipo ganador")+`</div>`;}).join("");}
+    const body=["A","B"].map(e=>`<div class="rrow"><b class="tlbl">Equipo ${e}</b>${teams[e].map(k=>flag(k)+`<b>${k}</b>`).join(" ")}</div>`).join("")+
+      `<p class="rdesc" style="padding-top:10px"><b>Puntos de cada país</b></p>`+
+      TEAMS.map(k=>`<div class="rrow">${flag(k)}<b>${k}</b><div class="seg">${r.ended?"":`<button data-ch="${k}" data-chd="-1" aria-label="Quitar punto a ${k}">−</button><button data-ch="${k}" data-chd="1" aria-label="Punto de ${k}">+1 punto</button>`}</div><span class="rpts">${pts[k]?"+"+pts[k]:"0"}</span></div>`).join("")+
+      `<div class="row ctrl" style="padding:12px 20px 0">${r.ended?`<button class="btn ghost" data-rreopen="R4">Reabrir ronda</button>`:`<button class="btn" data-rend="R4">Terminar ronda</button>`}</div>`;
+    return head+ordTxt+safe+body+foot(done?"Ronda completa":"En juego")+`</div>`;}).join("");}
 function renderNav(){const v=(location.hash||"#vivo").slice(1);document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
   document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
   if(!document.querySelector(".view.on"))$("v-vivo").classList.add("on");}
@@ -451,11 +460,14 @@ function renderLive(){
   const x=S.live?find(S.live):null;
   if(!x||!x.a){$("board").innerHTML=`<div class="mid" style="grid-column:1/-1;padding:40px"><div class="lbl">${curRonda()?"Primero, las rondas":"Elegí un combate"}</div><div class="stage">${curRonda()?"Los cruces C1–C6 de arriba son provisorios: se arman con la tabla cuando terminen las 4 rondas.":"Tocá “Abrir combate” o un combate de arriba."}</div></div>`;$("matchBtns").innerHTML="";$("log").innerHTML="";return;}
   const mm=m(x.id),sa=score(x.id,0),sb=score(x.id,1),clas=isClas(x.id);
-  const side=(k,i,sc,lead)=>`<div class="side ${lead?"lead":""}"><div class="head"><div class="flagbig">${FLAGS[k]}</div>
-    <div class="who"><span class="code">${k}</span><span class="fname">${esc(S.names[k]||COUNTRY[k])}</span></div></div>
+  const side=(k,i,sc,lead)=>{const cd=cardsOf(x.id,i);const badge=(cd.y?`<span class="card-y" title="Amarillas">${cd.y>1?cd.y:""}</span>`:"")+(cd.r?`<span class="card-r" title="Roja"></span>`:"");
+    return `<div class="side ${lead?"lead":""}"><div class="head"><div class="flagbig">${FLAGS[k]}</div>
+    <div class="who"><span class="code">${k}${badge}</span><span class="fname">${esc(S.names[k]||COUNTRY[k])}</span></div></div>
     <div class="score">${sc}</div>
-    <div class="acts ctrl">${ACTIONS.map(a=>{const val=clas?a.clas:a.elim;const off=val===null||mm.done||(a.k==="derribo"&&protect(x));
-      return `<button class="act ${a.v?"void":"plus"}" data-act="${a.k}" data-side="${i}" ${off?"disabled":""} title="${a.v?"Se registra, no suma":""}"><em>${val===null?"—":a.v?"0":"+"+val}</em>${a.n}</button>`;}).join("")}</div></div>`;
+    <div class="acts ctrl">${ACTIONS.filter(a=>(clas?a.clas:a.elim)!==null).map(a=>{const val=clas?a.clas:a.elim;const off=mm.done||(a.k==="derribo"&&protect(x));
+      return `<button class="act ${a.v?"void":"plus"}" data-act="${a.k}" data-side="${i}" ${off?"disabled":""} title="${a.v?"Se registra, no suma":""}"><em>${a.v?"0":"+"+val}</em>${a.n}</button>`;}).join("")}
+      <button class="act minus" data-anular="${i}" ${mm.done||!sc?"disabled":""}><em>−</em>Anular punto</button></div>
+    <div class="acts2 ctrl"><button class="act ycard" data-card="amarilla" data-side="${i}" ${mm.done?"disabled":""}>Amarilla</button><button class="act rcard" data-card="roja" data-side="${i}" ${mm.done?"disabled":""}>Roja</button></div></div>`;};
   const r=remaining();
   $("board").innerHTML=side(x.a,0,sa,sa>sb)+
     `<div class="mid"><div class="lbl">${esc(x.lb)}</div><div class="stage">${esc(x.st)}</div>
@@ -466,7 +478,9 @@ function renderLive(){
   $("matchBtns").innerHTML=mm.done
     ?`<button class="btn ghost" data-do="reopen">Reabrir combate</button>`
     :`<button class="btn ghost" data-do="undo" ${mm.ev.length?"":"disabled"}>Deshacer última acción</button><button class="btn pink" data-do="finish">Finalizar combate</button>`;
-  $("log").innerHTML=mm.ev.length?mm.ev.slice().reverse().map(e=>{const a=ACTIONS.find(z=>z.k===e.k);const val=clas?a.clas:a.elim;
+  const SPEC={anular:["Punto anulado","−1","v"],amarilla:["Tarjeta amarilla","Advertencia","v"],roja:["Tarjeta roja","Pierde","v"]};
+  $("log").innerHTML=mm.ev.length?mm.ev.slice().reverse().map(e=>{const sp=SPEC[e.k];if(sp)return `<li><span class="num">${fmt(e.t)}</span><b>${e.s?x.b:x.a}</b><span>${sp[0]}${e.why?" · "+esc(e.why):""}</span><span class="${sp[2]}">${sp[1]}</span></li>`;
+    const a=ACTIONS.find(z=>z.k===e.k);if(!a)return "";const val=clas?a.clas:a.elim;
     return `<li><span class="num">${fmt(e.t)}</span><b>${e.s?x.b:x.a}</b><span>${a.n}</span><span class="${a.v?"v":""}">${a.v?"Anulado":"+"+val}</span></li>`;}).join("")
     :`<li><span></span><span></span><span class="v">Sin acciones todavía</span><span></span></li>`;
   $("msg").textContent=lastMsg;
@@ -503,6 +517,10 @@ document.addEventListener("click",ev=>{
   const b=ev.target.closest("button");if(!b)return;
   if(b.dataset.pick&&b.dataset.go){location.hash="#"+b.dataset.go;}
   if(b.dataset.pick){const id=b.dataset.pick;if(S.live===id)return;commit(()=>{S.live=id;m(id);S.timer={run:false,start:0,acc:0};});return;}
+  if(b.dataset.anular!==undefined){const id=S.live,sd=+b.dataset.anular;if(!score(id,sd))return;commit(()=>m(id).ev.push({s:sd,k:"anular",t:Math.round(elapsed())}));return;}
+  if(b.dataset.card){const id=S.live,sd=+b.dataset.side,k=b.dataset.card,x=find(id);if(!x)return;const who=sd?x.b:x.a,other=sd?x.a:x.b;
+    const red=k==="roja";choose(`Tarjeta ${red?"roja":"amarilla"} para ${who}. ${red?`Gana ${other} automáticamente.`:"Es una advertencia."} ¿Por qué?`,["Golpe ilegal","Rompió la protección ESP"],why=>commit(()=>{const mm=m(id);mm.ev.push({s:sd,k,why,t:Math.round(elapsed())});
+      if(red){S.timer.acc=elapsed();S.timer.run=false;mm.done=true;flash(`Tarjeta roja a ${who}: gana ${other}.`);}else flash(`Amarilla a ${who}: advertencia.`);}));return;}
   if(b.dataset.act){const id=S.live;commit(()=>m(id).ev.push({s:+b.dataset.side,k:b.dataset.act,t:Math.round(elapsed())}));return;}
   if(b.dataset.t==="toggle"){commit(()=>{const t=S.timer;if(t.run){t.acc=elapsed();t.run=false;}else{t.start=now();t.sv=OFFOK;t.by=DEV;t.run=true;}});return;}
   if(b.dataset.t==="reset"){commit(()=>{S.timer={run:false,start:0,acc:0};});return;}
@@ -519,7 +537,9 @@ document.addEventListener("click",ev=>{
   if(b.dataset.pt){const id=b.dataset.pt;commit(()=>{const r=RR()[id];if(!r)return;const t=r.t=r.t||{run:false,start:0,acc:0};if(t.run){t.acc+=runSec(t);t.run=false;}else{t.start=now();t.sv=OFFOK;t.by=DEV;t.run=true;}});return;}
   if(b.dataset.pend){const id=b.dataset.pend;ask("¿Terminar la ronda? Ya no se pueden cargar más cruces.",()=>commit(()=>{const r=RR()[id];if(!r)return;r.ended=true;if(r.t&&r.t.run){r.t.acc+=runSec(r.t);r.t.run=false;}}));return;}
   if(b.dataset.pundo){const id=b.dataset.pundo;commit(()=>{const r=RR()[id];if(!r)return;if(r.ended){r.ended=false;return;}r.log=(r.log||[]).slice(0,-1);});return;}
-  if(b.dataset.ch){const k=b.dataset.ch,dlt=+b.dataset.chd;commit(()=>{const r=RR().R4=RR().R4||{};r.choques=r.choques||{};r.choques[k]=Math.max(0,(r.choques[k]||0)+dlt);});return;}
+  if(b.dataset.ch){const k=b.dataset.ch,dlt=+b.dataset.chd;commit(()=>{const r=RR().R4=RR().R4||{};if(r.ended)return;r.choques=r.choques||{};r.choques[k]=Math.max(0,(r.choques[k]||0)+dlt);});return;}
+  if(b.dataset.rend){const id=b.dataset.rend;ask("¿Terminar la guerra de choques? Los puntos quedan en la tabla.",()=>commit(()=>{const r=RR()[id]=RR()[id]||{};r.ended=true;r.teams=r.teams||{A:[rndBefore(3)[0],rndBefore(3)[3]],B:[rndBefore(3)[1],rndBefore(3)[2]]};}));return;}
+  if(b.dataset.rreopen){const id=b.dataset.rreopen;commit(()=>{const r=RR()[id];if(r)r.ended=false;});return;}
   if(b.dataset.rw){const e=b.dataset.rw;commit(()=>{S.rondas=S.rondas||{};const r=S.rondas.R4=S.rondas.R4||{};if(r.win===e){delete r.win;delete r.teams;return;}const o=rndBefore(3);r.teams=r.teams||{A:[o[0],o[3]],B:[o[1],o[2]]};r.win=e;});return;}
   if(b.dataset.rclear){commit(()=>{if(S.rondas)delete S.rondas[b.dataset.rclear];});return;}
   if(b.id==="tvBtn"){location.hash="#vivo";document.body.classList.add("tv");const el=document.documentElement;
@@ -537,6 +557,10 @@ $("durC").addEventListener("change",e=>commit(()=>{S.durC=+e.target.value;}));
 $("durE").addEventListener("change",e=>commit(()=>{S.durE=+e.target.value;}));
 document.addEventListener("change",e=>{const ds=e.target.dataset||{};if(!ds.vk)return;const v=e.target.value?+e.target.value:null;commit(()=>{S.rondas=S.rondas||{};const r=S.rondas.R1=S.rondas.R1||{};r.votes=r.votes||{};const x=r.votes[ds.vk]=r.votes[ds.vk]||{};if(v)x[ds.vv]=v;else delete x[ds.vv];});});
 document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.name;if(k)commit(()=>{S.names[k]=e.target.value.trim().slice(0,30);});});
+function choose(t,opts,cb){const d=$("dlg"),row=d.querySelector(".row"),keep=row.innerHTML;$("dlgText").textContent=t;
+  row.innerHTML=`<button class="btn ghost" data-ch-x="1">Cancelar</button>`+opts.map((o,i)=>`<button class="btn pink" data-ch-o="${i}">${esc(o)}</button>`).join("");
+  const done=()=>{try{d.close();}catch(e){}row.innerHTML=keep;};
+  row.querySelectorAll("button").forEach(bt=>bt.onclick=ev=>{ev.stopPropagation();const i=bt.dataset.chO;done();if(i!==undefined)cb(opts[+i]);});try{d.showModal();}catch(e){}}
 function ask(t,yes){const d=$("dlg");$("dlgText").textContent=t;$("dlgYes").onclick=()=>{d.close();yes();};$("dlgNo").onclick=()=>d.close();try{d.showModal();}catch(e){}}
 window.addEventListener("hashchange",()=>{renderGuide();renderNav();});
 let AC=null;function unlockAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();}catch(e){}}
