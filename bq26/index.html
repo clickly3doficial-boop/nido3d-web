@@ -344,7 +344,15 @@ function iosTimer(sec){const back=encodeURIComponent(location.href);
   const url="shortcuts://x-callback-url/run-shortcut?name="+encodeURIComponent("BQ26 Temporizador")+"&input=text&text="+Math.max(1,Math.ceil(sec))+"&x-success="+back+"&x-cancel="+back+"&x-error="+back;
   let w=null;try{w=window.open(url,"_blank");}catch(e){}
   if(!w){try{window.top.location.href=url;}catch(e){try{location.href=url;}catch(e2){}}}}
-function tnow(t){return Date.now()-(t&&t.by&&t.by!==DEV?(SKEW[t.by]||0):0);}
+let OFF=0,OFFOK=false;try{const o=JSON.parse(localStorage.getItem("bq26-off")||"null");if(o&&Date.now()-o.at<6*3600e3){OFF=o.off;OFFOK=true;}}catch(e){}
+function now(){return Date.now()+OFF;}
+/* hora común: se calcula con la hora del servidor de la página (cabecera Date), buscando el cambio de segundo */
+async function syncClock(){try{const u=location.href.split("#")[0];let prev=null,est=null;
+  for(let i=0;i<16;i++){const t0=Date.now();const r=await fetch(u.split("?")[0]+"?clk="+t0+"-"+i,{method:"HEAD",cache:"no-store"});const t1=Date.now();const h=r.headers.get("date");if(!h)return;if(+(r.headers.get("age")||0)>0){prev=null;continue;}
+    const sec=Date.parse(h);const mid=(t0+t1)/2;if(est===null)est=sec+500-mid;
+    if(prev!==null&&sec!==prev){est=sec-mid;break;}prev=sec;await new Promise(z=>setTimeout(z,90));}
+  OFF=est;OFFOK=true;try{localStorage.setItem("bq26-off",JSON.stringify({off:OFF,at:Date.now()}));}catch(e){}render();}catch(e){}}
+function tnow(t){if(t&&t.sv)return now();return Date.now()-(t&&t.by&&t.by!==DEV?(SKEW[t.by]||0):0);}
 function runSec(t){return t.run?Math.max(0,(tnow(t)-t.start)/1000):0;}
 function elapsed(){const t=S.timer;return t.acc+runSec(t);}
 function curDur(){return S.live&&!isClas(S.live)?(S.durE||300):(S.durC||180);}
@@ -496,7 +504,7 @@ document.addEventListener("click",ev=>{
   if(b.dataset.pick&&b.dataset.go){location.hash="#"+b.dataset.go;}
   if(b.dataset.pick){const id=b.dataset.pick;if(S.live===id)return;commit(()=>{S.live=id;m(id);S.timer={run:false,start:0,acc:0};});return;}
   if(b.dataset.act){const id=S.live;commit(()=>m(id).ev.push({s:+b.dataset.side,k:b.dataset.act,t:Math.round(elapsed())}));return;}
-  if(b.dataset.t==="toggle"){commit(()=>{const t=S.timer;if(t.run){t.acc=elapsed();t.run=false;}else{t.start=Date.now();t.by=DEV;t.run=true;}});return;}
+  if(b.dataset.t==="toggle"){commit(()=>{const t=S.timer;if(t.run){t.acc=elapsed();t.run=false;}else{t.start=now();t.sv=OFFOK;t.by=DEV;t.run=true;}});return;}
   if(b.dataset.t==="reset"){commit(()=>{S.timer={run:false,start:0,acc:0};});return;}
   if(b.dataset.do==="undo"){commit(()=>m(S.live).ev.pop());return;}
   if(b.dataset.do==="finish"){const id=S.live;if(!isClas(id)&&score(id,0)===score(id,1)){flash("Empate prohibido en eliminatorias: el combate sigue hasta que alguien saque ventaja.");return;}
@@ -508,7 +516,7 @@ document.addEventListener("click",ev=>{
   const RR=()=>{S.rondas=S.rondas||{};return S.rondas;};
   if(b.dataset.pstart){const id=b.dataset.pstart,idx=RONDAS.findIndex(x=>x.id===id);commit(()=>{RR()[id]={order:rndBefore(idx),log:[],t:{run:false,start:0,acc:0}};});return;}
   if(b.dataset.pw){const id=b.dataset.pw,k=b.dataset.pk;commit(()=>{const r=RR()[id];if(!r||plat(r).done)return;r.log=(r.log||[]).concat(k);});return;}
-  if(b.dataset.pt){const id=b.dataset.pt;commit(()=>{const r=RR()[id];if(!r)return;const t=r.t=r.t||{run:false,start:0,acc:0};if(t.run){t.acc+=runSec(t);t.run=false;}else{t.start=Date.now();t.by=DEV;t.run=true;}});return;}
+  if(b.dataset.pt){const id=b.dataset.pt;commit(()=>{const r=RR()[id];if(!r)return;const t=r.t=r.t||{run:false,start:0,acc:0};if(t.run){t.acc+=runSec(t);t.run=false;}else{t.start=now();t.sv=OFFOK;t.by=DEV;t.run=true;}});return;}
   if(b.dataset.pend){const id=b.dataset.pend;ask("¿Terminar la ronda? Ya no se pueden cargar más cruces.",()=>commit(()=>{const r=RR()[id];if(!r)return;r.ended=true;if(r.t&&r.t.run){r.t.acc+=runSec(r.t);r.t.run=false;}}));return;}
   if(b.dataset.pundo){const id=b.dataset.pundo;commit(()=>{const r=RR()[id];if(!r)return;if(r.ended){r.ended=false;return;}r.log=(r.log||[]).slice(0,-1);});return;}
   if(b.dataset.ch){const k=b.dataset.ch,dlt=+b.dataset.chd;commit(()=>{const r=RR().R4=RR().R4||{};r.choques=r.choques||{};r.choques[k]=Math.max(0,(r.choques[k]||0)+dlt);});return;}
@@ -518,8 +526,8 @@ document.addEventListener("click",ev=>{
     if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});return;}
   if(b.id==="alarmBtn"){alarm();return;}
   if(b.dataset.ios){const id=b.dataset.ios;let sec;
-    if(id==="combat"){sec=remaining();commit(()=>{const t=S.timer;if(!t.run){t.start=Date.now();t.by=DEV;t.run=true;}});iosTimer(sec);}
-    else{const r0=(S.rondas||{})[id];sec=platLeft(r0);commit(()=>{const r=(S.rondas||{})[id];if(!r)return;const t=r.t=r.t||{run:false,start:0,acc:0};if(!t.run){t.start=Date.now();t.by=DEV;t.run=true;}});iosTimer(sec);}
+    if(id==="combat"){sec=remaining();commit(()=>{const t=S.timer;if(!t.run){t.start=now();t.sv=OFFOK;t.by=DEV;t.run=true;}});iosTimer(sec);}
+    else{const r0=(S.rondas||{})[id];sec=platLeft(r0);commit(()=>{const r=(S.rondas||{})[id];if(!r)return;const t=r.t=r.t||{run:false,start:0,acc:0};if(!t.run){t.start=now();t.sv=OFFOK;t.by=DEV;t.run=true;}});iosTimer(sec);}
     return;}
   if(b.id==="resetBtn"){ask("¿Reiniciar el torneo? Se borran todos los puntos y resultados.",()=>commit(()=>{const keep={order:S.order,ordT:true,durC:S.durC,durE:S.durE,names:S.names,rev:S.rev,protESP:S.protESP};S=Object.assign(fresh(),keep);}));return;}
 });
@@ -553,7 +561,7 @@ setInterval(()=>{if(S.timer&&S.timer.run)watch("c:"+S.live+":"+S.timer.start,rem
 setInterval(()=>{document.querySelectorAll("[data-pclock]").forEach(c=>{const r=(S.rondas||{})[c.dataset.pclock];if(!r||!r.t||!r.t.run)return;const l=platLeft(r);c.textContent=l<=0?"TIEMPO":fmt(l);c.classList.toggle("zero",l<=0);});},250);
 setInterval(()=>{const c=$("clock");if(!c||!S.timer.run)return;const r=remaining();c.textContent=r<=0?"TIEMPO":fmt(r);c.classList.toggle("zero",r<=0);},250);
 render();
-connect();
+connect();syncClock();setInterval(syncClock,10*60e3);
 </script>
 </body>
 </html>
