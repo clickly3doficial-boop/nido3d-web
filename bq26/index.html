@@ -547,7 +547,7 @@ function renderTV(){const el=$("v-tv");if(!el)return;const cr=shownR();if(!cr){e
         `<div class="tvr-grid" style="flex:0 0 auto">${TEAMS.map(k=>`<div class="tvc pc">${flag(k,"f")}<b>${k}</b><div class="big gold">${o.pts[k]}</div></div>`).join("")}</div>`;}
   }else{
     const ord=rndBefore(idx),teams=r.teams||{A:[ord[0],ord[3]],B:[ord[1],ord[2]]},ch=r.choques||{};
-    const tot=e=>teams[e].reduce((t,k)=>t+(ch[k]||0),0),ta=tot("A"),tb=tot("B"),all=ta+tb,pa=all?Math.round(ta/all*100):50,lead=ta>tb?"A":tb>ta?"B":null;
+    const tot=e=>teams[e].reduce((t,k)=>t+(ch[k]||0),0),ta=tot("A"),tb=tot("B"),all=ta+tb,pa=Math.max(0,Math.min(100,50+(ta-tb)/2)),lead=ta>tb?"A":tb>ta?"B":null;
     const card=e=>`<div class="tvt ${e==="A"?"a":"b"} ${lead===e?"lead":""}"><div class="tvt-l">EQUIPO ${e}${lead===e?` <span class="star">★</span>`:""}</div><div class="tvt-n">${tot(e)}</div><div class="tvt-p">${teams[e].map(k=>`<div class="tvt-c">${flag(k,"f")}<b>${k}</b><span>${ch[k]||0}</span></div>`).join("")}</div></div>`;
     body=`<div class="tvw"><div class="tvw-g">${card("A")}<div class="tvw-m"><div class="vs">VS</div><div class="tvw-d">${lead?`+${Math.abs(ta-tb)}<small>de ventaja</small>`:"<small>EMPATE</small>"}</div></div>${card("B")}</div><div class="tvbar"><i class="a" style="width:${pa}%"></i><i class="b" style="width:${100-pa}%"></i></div>${r.ended?`<div class="tvwin">${lead?"Gana el Equipo "+lead:"Empate"}</div>`:""}</div>`;
   }
