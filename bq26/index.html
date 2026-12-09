@@ -266,6 +266,17 @@ body.tv #matchBtns{display:flex!important;flex:0 0 auto;justify-content:center;g
 body.tv #matchBtns .btn{font-size:min(1.3vw,2vh);padding:min(.8vw,1.2vh) min(1.6vw,2.4vh)}
 body.tv .msg{flex:0 0 auto;margin:0;font-size:min(1.4vw,2.2vh)}
 body.tv .msg:empty{display:none}
+body.tv #v-tabla.on,body.tv #v-llaves.on{flex:1;min-height:0;overflow:auto;padding:1vmin 2vmin}body.tv #v-tabla table{font-size:min(2vw,3.2vh)}body.tv #v-tabla th,body.tv #v-tabla td{padding:1.2vh 1.4vw}body.tv #v-tabla td.pos,body.tv #v-tabla td.pts{font-size:min(2.6vw,4vh)}body.tv #v-tabla .mini{width:min(4vw,6vh);height:min(3vw,4.5vh)}body.tv #v-tabla .card h3,body.tv #v-llaves h4{font-size:min(2.4vw,3.6vh)}
+#v-tv{display:none}body.tv #v-tv.on{display:flex;flex-direction:column;flex:1;min-height:0;gap:2vmin;padding:1vmin 2vmin 2vmin;animation:in .45s ease}
+.tvr-h{text-align:center}.tvr-n{font-size:min(2vw,3vh);color:var(--mute);letter-spacing:.14em;font-weight:600}.tvr-h h2{margin:.4vh 0;font-size:min(6.5vw,9vh);letter-spacing:-.03em;line-height:1.05}.tvr-h p{margin:0 auto;max-width:70vw;font-size:min(1.9vw,2.8vh);color:var(--mute);line-height:1.3}
+.tvr-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);gap:1.6vmin}
+.tvc{border-radius:2.4vmin;background:var(--g-fill,rgba(255,255,255,.06));border:1px solid var(--g-line,rgba(255,255,255,.14));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2vmin;padding:2vmin;text-align:center;min-height:0}
+.tvc .f{width:min(11vw,16vh);border-radius:1vmin;overflow:hidden}.tvc .f svg,.tvc .f img{display:block;width:100%;height:auto}
+.tvc b{font-size:min(4.4vw,7vh);letter-spacing:-.02em;line-height:1}.tvc .big{font-size:min(7vw,12vh);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}.tvc .sm{font-size:min(1.8vw,2.7vh);color:var(--mute)}.tvc .gold{color:#ffd60a}.tvc .acc{color:var(--accent)}
+.tvc.pc{flex-direction:row;gap:1.6vmin;padding:1.2vmin}.tvc.pc .f{width:min(4vw,6vh)}.tvc.pc b{font-size:min(3vw,5vh)}.tvc.pc .big{font-size:min(4.6vw,7.5vh)}.tvc.dim{opacity:.55}
+.tvclock{font-size:min(10vw,17vh);font-weight:700;line-height:1;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.04em}.tvclock.zero{color:#ff453a}
+.tvduel .tvc .f{width:min(8vw,12vh)}.tvduel .tvc b{font-size:min(3.6vw,6vh)}.tvduel{display:grid;grid-template-columns:1fr auto 1fr;gap:2vmin;align-items:stretch}.tvduel .vs{align-self:center;font-size:min(3vw,5vh);color:var(--mute);font-weight:600}
+.tvteams{display:grid;grid-template-columns:1fr 1fr;gap:2vmin;flex:1;min-height:0}.tvteams .tvc .row2{display:flex;gap:1.4vmin;align-items:center;justify-content:center;flex-wrap:wrap}
 @media (orientation:portrait){
   body.tv .board{grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr)}
   body.tv .mid{grid-column:1/-1;grid-row:1;flex-direction:row;flex-wrap:wrap;justify-content:center}
@@ -280,6 +291,8 @@ body.tv .msg:empty{display:none}
   <div class="guide" id="guideR"></div>
   <div class="rgrid" id="rondas"></div>
 </section>
+
+<section class="view" id="v-tv"></section>
 
 <section class="view" id="v-ajustes">
   <div class="grid2">
@@ -435,7 +448,7 @@ async function connect(){
 const $=id=>document.getElementById(id);
 function flag(k,cls){return `<div class="${cls||"mini"}">${FLAGS[k]||""}</div>`;}
 function flash(t){lastMsg=t;$("msg").textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>{lastMsg="";$("msg").textContent="";},3500);}
-function render(){renderGuide();renderNav();renderLive();renderTable();renderBracket();renderRondas();renderSettings();}
+function render(){renderGuide();renderNav();renderLive();renderTable();renderBracket();renderRondas();renderTV();renderSettings();}
 function rndBefore(idx){const t={};TEAMS.forEach(k=>t[k]=0);RONDAS.slice(0,idx).forEach(d=>{const p=rondaPts(d);TEAMS.forEach(k=>t[k]+=p[k]);});
   const R1=(S.rondas||{}).R1;return TEAMS.slice().sort((a,b)=>t[b]-t[a]||voteAvg(R1,b)-voteAvg(R1,a)||TEAMS.indexOf(a)-TEAMS.indexOf(b));}
 let openR=null;
@@ -484,9 +497,36 @@ function renderRondas(){const R=S.rondas||{};const cr=curRonda();
       TEAMS.map(k=>`<div class="rrow">${flag(k)}<b>${k}</b><div class="seg">${r.ended?"":`<button data-ch="${k}" data-chd="-1" aria-label="Quitar punto a ${k}">−</button><button data-ch="${k}" data-chd="1" aria-label="Punto de ${k}">+1 punto</button>`}</div><span class="rpts">${pts[k]?"+"+pts[k]:"0"}</span></div>`).join("")+
       `<div class="row ctrl" style="padding:12px 20px 0">${r.ended?`<button class="btn ghost" data-rreopen="R4">Reabrir ronda</button>`:`<button class="btn" data-rend="R4">Terminar ronda</button>`}</div>`;
     return head+ordTxt+safe+body+foot(done?"Ronda completa":"En juego")+`</div>`;}).join("");}
-function renderNav(){const v=(location.hash||"#vivo").slice(1);document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
+function renderNav(){let v=(location.hash||"#vivo").slice(1);if(document.body.classList.contains("tv")){const g=tvStage();v=g==="combat"?"vivo":g==="ronda"?"tv":g;}document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
   document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
   if(!document.querySelector(".view.on"))$("v-vivo").classList.add("on");}
+const HOLD={};
+function tvStage(){const id=S.live,L=id&&S.matches[id];
+  if(id&&!(L&&L.done))return "combat";
+  if(id&&L&&L.done){if(!HOLD[id])HOLD[id]=Date.now();const left=12000-(Date.now()-HOLD[id]);if(left>0){setTimeout(()=>{try{renderNav();}catch(e){}},left+60);return "combat";}}
+  if(curRonda())return "ronda";
+  if(!clasDone())return "tabla";
+  return "llaves";}
+function renderTV(){const el=$("v-tv");if(!el)return;const cr=curRonda();if(!cr){el.innerHTML="";return;}
+  const idx=RONDAS.findIndex(x=>x.id===cr),d=RONDAS[idx],r=(S.rondas||{})[d.id]||{},pts=rondaPts(d);
+  const head=`<div class="tvr-h"><div class="tvr-n">RONDA ${idx+1} DE ${RONDAS.length}</div><h2>${esc(d.n)}</h2><p>${esc(d.pts)}</p></div>`;
+  let body="";
+  if(d.kind==="votes"){
+    body=`<div class="tvr-grid">${TEAMS.map(k=>{const n=Object.keys(((r.votes||{})[k])||{}).length;const av=voteAvg(r,k);
+      return `<div class="tvc">${flag(k,"f")}<b>${k}</b><div class="big ${n>=5?"acc":""}">${n?av.toFixed(1):"–"}</div><div class="sm">${n>=5?"+"+pts[k]+" puntos":n+" de 5 votos"}</div></div>`;}).join("")}</div>`;
+  }else if(d.kind==="plat"){
+    if(!r.order){const ord=rndBefore(idx);body=`<div class="tvc" style="flex:1"><div class="big">Por empezar</div><div class="sm" style="font-size:min(2.6vw,4vh)">Arranca ${ord[0]} arriba</div></div>`;}
+    else{const o=plat(r),left=platLeft(r),ch=o.queue[0];
+      body=`<div class="tvclock ${left<=0?"zero":""}" data-pclock="${d.id}">${left<=0?"TIEMPO":fmt(left)}</div>`+
+        (o.done?`<div class="tvc" style="flex:0 0 auto"><div class="big">Ronda terminada</div></div>`:
+        `<div class="tvduel"><div class="tvc"><div class="sm">ARRIBA</div>${flag(o.top,"f")}<b>${o.top}</b></div><div class="vs">VS</div><div class="tvc"><div class="sm">ENTRA</div>${flag(ch,"f")}<b>${ch}</b></div></div><div class="tvr-h"><p>Después: ${o.queue.slice(1).join(" → ")||"—"}</p></div>`)+
+        `<div class="tvr-grid" style="flex:0 0 auto">${TEAMS.map(k=>`<div class="tvc pc">${flag(k,"f")}<b>${k}</b><div class="big gold">${o.pts[k]}</div></div>`).join("")}</div>`;}
+  }else{
+    const ord=rndBefore(idx),teams=r.teams||{A:[ord[0],ord[3]],B:[ord[1],ord[2]]};
+    body=`<div class="tvteams">${["A","B"].map(e=>{const tot=teams[e].reduce((t,k)=>t+((r.choques||{})[k]||0),0);
+      return `<div class="tvc"><div class="sm">EQUIPO ${e}</div><div class="row2">${teams[e].map(k=>flag(k,"f")+`<b>${k}</b>`).join("")}</div><div class="big gold">${tot}</div><div class="sm">${teams[e].map(k=>k+" "+((r.choques||{})[k]||0)).join(" · ")}</div></div>`;}).join("")}</div>`;
+  }
+  el.innerHTML=head+body;}
 function renderLive(){
   const list=allMatches();
   $("chips").innerHTML=list.map(x=>{const mm=S.matches[x.id];const st=mm?.done?"done":(S.live===x.id?"live":"");const can=!!(x.a&&x.b);
@@ -588,8 +628,8 @@ document.addEventListener("click",ev=>{
   if(b.dataset.rreopen){const id=b.dataset.rreopen;commit(()=>{const r=RR()[id];if(r)r.ended=false;});return;}
   if(b.dataset.rw){const e=b.dataset.rw;commit(()=>{S.rondas=S.rondas||{};const r=S.rondas.R4=S.rondas.R4||{};if(r.win===e){delete r.win;delete r.teams;return;}const o=rndBefore(3);r.teams=r.teams||{A:[o[0],o[3]],B:[o[1],o[2]]};r.win=e;});return;}
   if(b.dataset.rclear){commit(()=>{if(S.rondas)delete S.rondas[b.dataset.rclear];});return;}
-  if(b.id==="tvExit"){document.body.classList.remove("tv");try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}return;}
-  if(b.id==="tvBtn"){location.hash="#vivo";document.body.classList.add("tv");const el=document.documentElement;
+  if(b.id==="tvExit"){document.body.classList.remove("tv");renderNav();try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}return;}
+  if(b.id==="tvBtn"){location.hash="#vivo";document.body.classList.add("tv");renderNav();renderTV();const el=document.documentElement;
     if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});return;}
   if(b.id==="alarmBtn"){alarm();return;}
   if(b.dataset.ios){const id=b.dataset.ios;let sec;
@@ -598,8 +638,8 @@ document.addEventListener("click",ev=>{
     return;}
   if(b.id==="resetBtn"){ask("¿Reiniciar el torneo? Se borran todos los puntos y resultados.",()=>commit(()=>{const keep={order:S.order,ordT:true,durC:S.durC,durE:S.durE,names:S.names,rev:S.rev,protESP:S.protESP};S=Object.assign(fresh(),keep);}));return;}
 });
-document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)document.body.classList.remove("tv");});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")document.body.classList.remove("tv");});
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement){document.body.classList.remove("tv");renderNav();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.body.classList.remove("tv");renderNav();}});
 $("durC").addEventListener("change",e=>commit(()=>{S.durC=+e.target.value;}));
 $("durE").addEventListener("change",e=>commit(()=>{S.durE=+e.target.value;}));
 document.addEventListener("change",e=>{const ds=e.target.dataset||{};if(!ds.vk)return;const v=e.target.value?+e.target.value:null;commit(()=>{S.rondas=S.rondas||{};const r=S.rondas.R1=S.rondas.R1||{};r.votes=r.votes||{};const x=r.votes[ds.vk]=r.votes[ds.vk]||{};if(v)x[ds.vv]=v;else delete x[ds.vv];});});
