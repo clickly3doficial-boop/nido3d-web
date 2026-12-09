@@ -155,7 +155,7 @@ th{font-size:12px;color:var(--mute);font-weight:500;letter-spacing:0}
 tbody tr:last-child td{border-bottom:0}
 th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
 td.pos{font-size:19px;font-weight:600;width:48px;color:var(--mute)}
-td.team{font-weight:600}td.team .tm{display:flex;align-items:center;gap:10px}td.team .tx{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}.tchip{font-size:10px;font-weight:600;color:var(--mute);letter-spacing:0;margin-top:2px;white-space:nowrap}.tchip.g{color:#ffd60a}.tchip.ok{color:var(--ok)}tr.out td{opacity:.5}tr.out .tx>b{text-decoration:line-through;text-decoration-thickness:2px}tr.out .tchip{text-decoration:none;opacity:1}
+td.team{font-weight:600}td.team .tm{display:flex;align-items:center;gap:10px}td.team .tx{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}.tchip{font-size:10px;font-weight:600;color:var(--mute);letter-spacing:0;margin-top:2px;white-space:nowrap}.star{color:#ffd60a;display:inline-block;text-shadow:0 0 10px rgba(255,214,10,.6)}.tchip.g{color:#ffd60a}.tchip.ok{color:var(--ok)}tr.out td{opacity:.5}tr.out .tx>b{text-decoration:line-through;text-decoration-thickness:2px}tr.out .tchip{text-decoration:none;opacity:1}
 td.pts{font-size:19px;font-weight:700;color:var(--accent)}
 .mini{width:32px;height:24px;flex:0 0 auto;border-radius:5px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
 .mini img{width:100%;height:100%;display:block;object-fit:cover}
@@ -533,7 +533,7 @@ function finalState(){
 function renderTable(){
   const fs=finalState();
   const s=standings().map((r,i)=>({r,i})).sort((a,b)=>fs[a.r.k].rank-fs[b.r.k].rank||a.i-b.i).map(o=>o.r);
-  $("tbody").innerHTML=s.map((r,i)=>`<tr class="${fs[r.k].out?"out":""}"><td class="pos">${i+1}</td><td class="team"><div class="tm">${flag(r.k)}<div class="tx"><b>${r.k}</b>${fs[r.k].chip?`<span class="tchip ${fs[r.k].cls}">${fs[r.k].chip}</span>`:""}</div></div></td><td>${r.pj}</td><td>${r.g}</td><td>${r.e}</td><td>${r.p}</td><td>${r.pf}</td><td>${r.pc}</td><td>${r.pf-r.pc>0?"+":""}${r.pf-r.pc}</td><td>${r.rnd}</td><td class="pts">${r.pts}</td></tr>`).join("");
+  $("tbody").innerHTML=s.map((r,i)=>`<tr class="${fs[r.k].out?"out":""}"><td class="pos">${i+1}</td><td class="team"><div class="tm">${flag(r.k)}<div class="tx"><b>${r.k}${fs[r.k].chip==="Campeón"?` <span class="star">★</span>`:""}</b>${fs[r.k].chip?`<span class="tchip ${fs[r.k].cls}">${fs[r.k].chip}</span>`:""}</div></div></td><td>${r.pj}</td><td>${r.g}</td><td>${r.e}</td><td>${r.p}</td><td>${r.pf}</td><td>${r.pc}</td><td>${r.pf-r.pc>0?"+":""}${r.pf-r.pc}</td><td>${r.rnd}</td><td class="pts">${r.pts}</td></tr>`).join("");
   $("results").innerHTML=clasList().map(c=>{const mm=S.matches[c.id];const d=mm?.done;const sa=score(c.id,0),sb=score(c.id,1);
     const cl=(me,ot)=>d?(me>ot?"w":me<ot?"l":""):"l";
     return `<div class="res"><span class="lb">${c.lb} · ${d?"FINAL":S.live===c.id?"EN VIVO":"PENDIENTE"}</span>
@@ -548,7 +548,7 @@ function renderBracket(){
   const f=e[3];const champ=f.a&&S.matches.F?.done?winnerOf(f):null;
   $("bracket").innerHTML=`<div class="col"><h4>Semifinales</h4>${box(e[0])}${box(e[1])}</div>
     <div class="col"><h4>Final y 3.er puesto</h4>${box(e[3])}${box(e[2])}</div>
-    <div class="col"><div class="champ"><div class="t">Campeón BQ26</div><div class="n">${champ||"—"}</div>${champ?`<div class="f">${FLAGS[champ]}</div><div class="fname" style="margin-top:8px">${esc(S.names[champ]||COUNTRY[champ])}</div>`:`<div class="fname" style="margin-top:8px">${clasDone()?"Se define en la final":"Faltan combates de clasificación"}</div>`}</div></div>`;
+    <div class="col"><div class="champ"><div class="t">Campeón BQ26</div><div class="n">${champ||"—"}</div>${champ?`<div class="star" style="font-size:34px;line-height:1;margin-bottom:6px">★</div><div class="f">${FLAGS[champ]}</div><div class="fname" style="margin-top:8px">${esc(S.names[champ]||COUNTRY[champ])}</div>`:`<div class="fname" style="margin-top:8px">${clasDone()?"Se define en la final":"Faltan combates de clasificación"}</div>`}</div></div>`;
 }
 function renderSettings(){
   document.querySelectorAll("#segOrder button").forEach(b=>b.classList.toggle("on",b.dataset.o===S.order));
