@@ -139,6 +139,7 @@ main{padding:28px max(16px,calc((100% - 1200px)/2)) 60px}
 <main>
 <section class="view" id="v-vivo">
   <div class="guide ctrl" id="guideV"></div>
+  <div class="rnav ctrl tvnav"></div>
   <div class="chips ctrl" id="chips"></div>
   <div class="board" id="board"></div>
   <p class="msg" id="msg"></p>
@@ -168,6 +169,7 @@ td.pts{font-size:19px;font-weight:700;color:var(--accent)}
 .res .w{color:var(--ink)}.res .l{color:var(--mute)}
 </style>
 <section class="view" id="v-tabla">
+  <div class="rnav ctrl tvnav"></div>
   <div class="card"><h3>Tabla de posiciones · Clasificación</h3>
     <div class="wrapx"><table><thead><tr><th>#</th><th>Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>PF</th><th>PC</th><th>DIF</th><th>RND</th><th>PTS</th></tr></thead><tbody id="tbody"></tbody></table></div>
     <p class="note">RND = puntos de las 4 rondas: habilidades (promedio de 1 a 10) y plataformas (1 punto por cada rival que sacás). <b>PROPUESTA (no oficial):</b> guerra (1 punto por cada punto que hace) y combates (victoria 10, empate 5, derrota 0). Desempate: habilidades y después el combate entre ellos.</p>
@@ -195,6 +197,7 @@ td.pts{font-size:19px;font-weight:700;color:var(--accent)}
 @media (max-width:760px){.bracket{grid-template-columns:1fr}}
 </style>
 <section class="view" id="v-llaves">
+  <div class="rnav ctrl tvnav"></div>
   <div class="bracket" id="bracket"></div>
 </section>
 
@@ -266,6 +269,7 @@ body.tv #matchBtns{display:flex!important;flex:0 0 auto;justify-content:center;g
 body.tv #matchBtns .btn{font-size:min(1.3vw,2vh);padding:min(.8vw,1.2vh) min(1.6vw,2.4vh)}
 body.tv .msg{flex:0 0 auto;margin:0;font-size:min(1.4vw,2.2vh)}
 body.tv .msg:empty{display:none}
+.winl{font-size:20px;font-weight:700;letter-spacing:-.01em;background:linear-gradient(180deg,#ffe9a8,#e0a526);-webkit-background-clip:text;background-clip:text;color:transparent}body.tv .winl{font-size:min(2.6vw,4vh)}
 body.tv #v-tabla.on,body.tv #v-llaves.on{flex:1;min-height:0;overflow:auto;padding:1vmin 2vmin}body.tv #v-tabla table{font-size:min(2vw,3.2vh)}body.tv #v-tabla th,body.tv #v-tabla td{padding:1.2vh 1.4vw}body.tv #v-tabla td.pos,body.tv #v-tabla td.pts{font-size:min(2.6vw,4vh)}body.tv #v-tabla .mini{width:min(4vw,6vh);height:min(3vw,4.5vh)}body.tv #v-tabla .card h3,body.tv #v-llaves h4{font-size:min(2.4vw,3.6vh)}
 #v-tv{display:none}body.tv #v-tv.on{display:flex;flex-direction:column;flex:1;min-height:0;gap:2vmin;padding:1vmin 2vmin 2vmin;animation:in .45s ease}
 .rnav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px}.rnav .rnavt{flex:1;min-width:160px;text-align:center;font-size:14px;color:var(--mute)}.rnav .rnavt b{color:var(--ink)}
@@ -468,7 +472,7 @@ async function connect(){
 const $=id=>document.getElementById(id);
 function flag(k,cls){return `<div class="${cls||"mini"}">${FLAGS[k]||""}</div>`;}
 function flash(t){lastMsg=t;$("msg").textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>{lastMsg="";$("msg").textContent="";},3500);}
-function render(){renderGuide();renderNav();renderLive();renderTable();renderBracket();renderRondas();renderRnav();renderTV();renderSettings();}
+function render(){renderGuide();renderNav();renderLive();renderTable();renderBracket();renderRondas();renderRnav();renderTvnav();renderTV();renderSettings();}
 function rndBefore(idx){const t={};TEAMS.forEach(k=>t[k]=0);RONDAS.slice(0,idx).forEach(d=>{const p=rondaPts(d);TEAMS.forEach(k=>t[k]+=p[k]);});
   const R1=(S.rondas||{}).R1;return TEAMS.slice().sort((a,b)=>t[b]-t[a]||voteAvg(R1,b)-voteAvg(R1,a)||TEAMS.indexOf(a)-TEAMS.indexOf(b));}
 let openR=null;
@@ -522,13 +526,27 @@ function renderRondas(){const R=S.rondas||{};const cr=curRonda();
 function renderNav(){let v=(location.hash||"#vivo").slice(1);if(document.body.classList.contains("tv")){const g=tvStage();v=g==="combat"?"vivo":g==="ronda"?"tv":g;}document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
   document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
   if(!document.querySelector(".view.on"))$("v-vivo").classList.add("on");}
-const HOLD={};
+function ackTok(id){const q=S.matches[id];return id+":"+((q&&q.ev)||[]).length;}
 function tvStage(){const id=S.live,L=id&&S.matches[id];
   if(id&&!(L&&L.done))return "combat";
-  if(id&&L&&L.done){if(!HOLD[id])HOLD[id]=Date.now();const left=12000-(Date.now()-HOLD[id]);if(left>0){setTimeout(()=>{try{renderNav();}catch(e){}},left+60);return "combat";}}
+  if(id&&L&&L.done&&S.tvAckM!==ackTok(id))return "combat";
   if(shownR())return "ronda";
-  if(!clasDone())return "tabla";
+  if(!clasDone()||!S.tvLl)return "tabla";
   return "llaves";}
+function openMatch(nm){S.live=nm.id;m(nm.id);S.timer={run:false,start:0,acc:0};if(!isClas(nm.id))S.tvLl=true;}
+function tvNext(){const st=tvStage(),id=S.live,L=id&&S.matches[id],nm=nextMatch();
+  if(st==="ronda")return null;
+  if(st==="combat"){if(!(L&&L.done))return {t:"Combate en juego",off:true};
+    const lbl=!clasDone()?"Pasar a la tabla":isClas(id)&&!S.tvLl?"Pasar a la tabla final":id==="F"?"Ver llaves y campeón":"Pasar a las llaves";
+    return {t:lbl,go:()=>{S.tvAckM=ackTok(id);}};}
+  if(st==="tabla"){if(!clasDone()){return nm?{t:"Abrir "+nm.lb,go:()=>openMatch(nm)}:{t:"Sin combates",off:true};}
+    return {t:"Ver llaves",go:()=>{S.tvLl=true;}};}
+  return nm?{t:"Abrir "+nm.lb,go:()=>openMatch(nm)}:{t:"Torneo terminado",off:true};}
+function tvAdvance(){const n=tvNext();if(!n||n.off)return;commit(n.go);}
+function renderTvnav(){const st=tvStage(),n=tvNext();
+  const where={combat:"Combate en pantalla",ronda:"Ronda en pantalla",tabla:"Tabla de posiciones",llaves:"Llaves"}[st];
+  const h=st==="ronda"?`<span class="rnavt">La TV muestra una ronda: se pasa desde Rondas.</span>`:`<span class="rnavt">La TV muestra: <b>${where}</b></span><button class="btn ${n&&n.off?"ghost":""}" data-tvnext="1" ${!n||n.off?"disabled":""}>${n?esc(n.t):""} ${n&&!n.off?"▶":""}</button>`;
+  document.querySelectorAll(".tvnav").forEach(el=>el.innerHTML=h);}
 function holdR(){const c=curRonda();const li=c?RONDAS.findIndex(x=>x.id===c)-1:RONDAS.length-1;return li>=0&&S.tvAck!==RONDAS[li].id?RONDAS[li].id:null;}
 function shownR(){if(S.tvR&&RONDAS.some(x=>x.id===S.tvR))return S.tvR;return holdR()||curRonda();}
 function goRonda(a){const sh=shownR()||RONDAS[RONDAS.length-1].id;let i=RONDAS.findIndex(x=>x.id===sh);const held=!S.tvR&&holdR()===sh;const c=curRonda();
@@ -579,7 +597,7 @@ function renderLive(){
   $("board").innerHTML=side(x.a,0,sa,sa>sb)+
     `<div class="mid"><div class="lbl">${esc(x.lb)}</div><div class="stage">${esc(x.st)}</div>
       <div class="clock num ${r<=0&&!mm.gold?"zero":""}" id="clock">${mm.gold?"BQ GOLD":r<=0?"TIEMPO":fmt(r)}</div>
-      <span class="state ${mm.done?"done":"live"}">${mm.done?"Finalizado":"En juego"}</span>${protect(x)&&!clas?`<span class="safe">Sin derribo · protección ESP</span>`:""}${mm.gold&&!mm.done?`<span class="safe">BQ Gold · gana el primer punto en el torso</span>`:""}
+      <span class="state ${mm.done?"done":"live"}">${mm.done?"Finalizado":"En juego"}</span>${mm.done?`<div class="winl">${winnerOf(x)?"Gana "+winnerOf(x):"Empate"}</div>`:""}${protect(x)&&!clas?`<span class="safe">Sin derribo · protección ESP</span>`:""}${mm.gold&&!mm.done?`<span class="safe">BQ Gold · gana el primer punto en el torso</span>`:""}
       <div class="row ctrl"><button class="btn" data-t="toggle" ${mm.done?"disabled":""}>${S.timer.run?"Pausar":"Iniciar"}</button><button class="btn ghost" data-t="reset">Reiniciar reloj</button>${!S.timer.run&&!mm.done&&IOS?`<button class="btn ghost" data-ios="combat">Iniciar + temporizador iPhone</button>`:""}</div></div>`+
     side(x.b,1,sb,sb>sa);
   $("matchBtns").innerHTML=mm.done
@@ -634,7 +652,7 @@ function renderSettings(){
 document.addEventListener("click",ev=>{
   const b=ev.target.closest("button");if(!b)return;
   if(b.dataset.pick&&b.dataset.go){location.hash="#"+b.dataset.go;}
-  if(b.dataset.pick){const id=b.dataset.pick;if(S.live===id)return;commit(()=>{S.live=id;m(id);S.timer={run:false,start:0,acc:0};});return;}
+  if(b.dataset.pick){const id=b.dataset.pick;if(S.live===id)return;commit(()=>{S.live=id;m(id);S.timer={run:false,start:0,acc:0};if(!isClas(id))S.tvLl=true;});return;}
   if(b.dataset.anular!==undefined){const id=S.live,sd=+b.dataset.anular;if(!score(id,sd))return;commit(()=>m(id).ev.push({s:sd,k:"anular",t:Math.round(elapsed())}));return;}
   if(b.dataset.card){const id=S.live,sd=+b.dataset.side,k=b.dataset.card,x=find(id);if(!x)return;const who=sd?x.b:x.a,other=sd?x.a:x.b;
     const red=k==="roja";choose(`Tarjeta ${red?"roja":"amarilla"} para ${who}. ${red?`Gana ${other} automáticamente.`:cardsOf(id,sd).y>=1?`Es la segunda amarilla: pasa a roja y gana ${other}.`:"Es una advertencia."} ¿Por qué?`,protect(x)?["Golpe ilegal","Rompió la protección ESP"]:["Golpe ilegal"],why=>commit(()=>{const mm=m(id);mm.ev.push({s:sd,k,why,t:Math.round(elapsed())});
@@ -649,6 +667,7 @@ document.addEventListener("click",ev=>{
   if(b.dataset.o){commit(()=>{S.order=b.dataset.o;});return;}
   if(b.dataset.prot){commit(()=>{S.protESP=b.dataset.prot==="1";});return;}
   if(b.dataset.tvr){goRonda(b.dataset.tvr);return;}
+  if(b.dataset.tvnext){tvAdvance();return;}
   if(b.dataset.ropen!==undefined){openR=b.dataset.ropen||null;renderRondas();return;}
   const RR=()=>{S.rondas=S.rondas||{};return S.rondas;};
   if(b.dataset.pstart){const id=b.dataset.pstart,idx=RONDAS.findIndex(x=>x.id===id);commit(()=>{RR()[id]={order:rndBefore(idx),log:[],t:{run:false,start:0,acc:0}};});return;}
@@ -672,7 +691,8 @@ document.addEventListener("click",ev=>{
     return;}
   if(b.id==="resetBtn"){ask("¿Reiniciar el torneo? Se borran todos los puntos y resultados.",()=>commit(()=>{const keep={order:S.order,ordT:true,durC:S.durC,durE:S.durE,names:S.names,rev:S.rev,protESP:S.protESP};S=Object.assign(fresh(),keep);}));return;}
 });
-document.addEventListener("click",e=>{if(!document.body.classList.contains("tv")||!e.target.closest("#v-tv"))return;goRonda(e.clientX<innerWidth/2?"prev":"next");});
+document.addEventListener("click",e=>{if(!document.body.classList.contains("tv"))return;if(e.target.closest("#v-tv")){goRonda(e.clientX<innerWidth/2?"prev":"next");return;}
+  const st=tvStage();if(st==="tabla"||st==="llaves"||(st==="combat"&&e.target.closest("#v-vivo")&&S.live&&(S.matches[S.live]||{}).done))tvAdvance();});
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement){document.body.classList.remove("tv");renderNav();}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.body.classList.remove("tv");renderNav();}});
 $("durC").addEventListener("change",e=>commit(()=>{S.durC=+e.target.value;}));
