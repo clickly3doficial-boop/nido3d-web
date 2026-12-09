@@ -221,7 +221,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .pduel{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center}.pduel>div{font-size:13px;color:var(--mute)}.pking{font-size:22px;font-weight:700;text-align:center}
 .pduel .btn{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;white-space:nowrap}
 .rrow .seg button,.rrow .btn,.plat .btn{white-space:nowrap}.rrow .rdesc{white-space:nowrap}.rrow b.tlbl{width:auto;white-space:nowrap;margin-right:4px}
-nav a{white-space:nowrap}.vrow .rpts{margin-left:auto}
+nav a{white-space:nowrap}
+nav{max-width:100%;box-sizing:border-box;min-width:0}
+@media (max-width:640px){nav{width:100%;margin-left:0}nav a{flex:1 1 0;min-width:0;text-align:center;padding:7px 2px;font-size:clamp(11px,3.4vw,14px);overflow:hidden;text-overflow:ellipsis}}.vrow .rpts{margin-left:auto}
 .guide{margin:0 0 16px}.gsteps{display:flex;gap:6px;list-style:none;margin:0 0 10px;padding:0;overflow-x:auto;scrollbar-width:none}
 .gsteps li{font-size:12px;font-weight:600;padding:5px 10px;flex:0 0 auto;border-radius:999px;background:var(--fill);color:var(--mute);white-space:nowrap}
 .gsteps li.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}.gsteps li.now{background:var(--accent);color:#fff}
