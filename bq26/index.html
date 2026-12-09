@@ -509,13 +509,15 @@ function tvStage(){const id=S.live,L=id&&S.matches[id];
   if(shownR())return "ronda";
   if(!clasDone())return "tabla";
   return "llaves";}
-let RPREV=null,RSINCE=0;
-function shownR(){if(S.tvR&&RONDAS.some(x=>x.id===S.tvR))return S.tvR;const c=curRonda();
-  if(RPREV&&RPREV!==c&&rondaDone(RONDAS.find(x=>x.id===RPREV))){if(!RSINCE)RSINCE=Date.now();const left=30000-(Date.now()-RSINCE);
-    if(left>0){setTimeout(()=>{try{render();}catch(e){}},left+60);return RPREV;}}
-  RPREV=c;RSINCE=0;return c;}
-function renderRnav(){const el=$("rnav");if(!el)return;const sh=shownR()||RONDAS[RONDAS.length-1].id,i=RONDAS.findIndex(x=>x.id===sh),d=RONDAS[i],man=!!S.tvR;
-  el.innerHTML=`<button class="btn ghost" data-tvr="prev" ${i<=0?"disabled":""}>◀ Ronda anterior</button><span class="rnavt">La TV muestra: <b>Ronda ${i+1} · ${esc(d.n)}</b>${man?" (elegida)":" (automático)"}</span><button class="btn ghost" data-tvr="next" ${i>=RONDAS.length-1?"disabled":""}>Ronda siguiente ▶</button>${man?`<button class="btn ghost" data-tvr="auto">Automático</button>`:""}`;}
+function holdR(){const c=curRonda();const li=c?RONDAS.findIndex(x=>x.id===c)-1:RONDAS.length-1;return li>=0&&S.tvAck!==RONDAS[li].id?RONDAS[li].id:null;}
+function shownR(){if(S.tvR&&RONDAS.some(x=>x.id===S.tvR))return S.tvR;return holdR()||curRonda();}
+function goRonda(a){const sh=shownR()||RONDAS[RONDAS.length-1].id;let i=RONDAS.findIndex(x=>x.id===sh);const held=!S.tvR&&holdR()===sh;const c=curRonda();
+  commit(()=>{if(a==="auto"){delete S.tvR;if(held||holdR())S.tvAck=sh;return;}
+    if(a==="next"){S.tvAck=sh;const t=RONDAS[Math.min(RONDAS.length-1,i+1)].id;if(!c||t===c||i>=RONDAS.length-1){delete S.tvR;}else S.tvR=t;return;}
+    S.tvR=RONDAS[Math.max(0,i-1)].id;});}
+function renderRnav(){const el=$("rnav");if(!el)return;const sh=shownR()||RONDAS[RONDAS.length-1].id,i=RONDAS.findIndex(x=>x.id===sh),d=RONDAS[i],man=!!S.tvR,hold=!man&&holdR()===sh;
+  const st=hold?" · terminada, la TV espera a que la pases":man?" (elegida)":" (automático)";
+  el.innerHTML=`<button class="btn ghost" data-tvr="prev" ${i<=0?"disabled":""}>◀ Ronda anterior</button><span class="rnavt">La TV muestra: <b>Ronda ${i+1} · ${esc(d.n)}</b>${st}</span><button class="btn ${hold?"":"ghost"}" data-tvr="next" ${i>=RONDAS.length-1&&!hold&&!man?"disabled":""}>${hold&&i>=RONDAS.length-1?"Pasar a la tabla ▶":"Ronda siguiente ▶"}</button>${man?`<button class="btn ghost" data-tvr="auto">Automático</button>`:""}`;}
 function renderTV(){const el=$("v-tv");if(!el)return;const cr=shownR();if(!cr){el.innerHTML="";return;}
   const idx=RONDAS.findIndex(x=>x.id===cr),d=RONDAS[idx],r=(S.rondas||{})[d.id]||{},pts=rondaPts(d);
   const head=`<div class="tvr-h"><div class="tvr-n">RONDA ${idx+1} DE ${RONDAS.length}${rondaDone(d)?" · TERMINADA":""}</div><h2>${esc(d.n)}</h2><p>${esc(d.pts)}</p></div>`;
@@ -625,8 +627,7 @@ document.addEventListener("click",ev=>{
   if(b.dataset.do==="reopen"){commit(()=>{m(S.live).done=false;});return;}
   if(b.dataset.o){commit(()=>{S.order=b.dataset.o;});return;}
   if(b.dataset.prot){commit(()=>{S.protESP=b.dataset.prot==="1";});return;}
-  if(b.dataset.tvr){const a=b.dataset.tvr;const sh=shownR()||RONDAS[RONDAS.length-1].id;let i=RONDAS.findIndex(x=>x.id===sh);
-    commit(()=>{if(a==="auto"){delete S.tvR;return;}i=Math.max(0,Math.min(RONDAS.length-1,i+(a==="next"?1:-1)));S.tvR=RONDAS[i].id;});return;}
+  if(b.dataset.tvr){goRonda(b.dataset.tvr);return;}
   if(b.dataset.ropen!==undefined){openR=b.dataset.ropen||null;renderRondas();return;}
   const RR=()=>{S.rondas=S.rondas||{};return S.rondas;};
   if(b.dataset.pstart){const id=b.dataset.pstart,idx=RONDAS.findIndex(x=>x.id===id);commit(()=>{RR()[id]={order:rndBefore(idx),log:[],t:{run:false,start:0,acc:0}};});return;}
@@ -649,7 +650,7 @@ document.addEventListener("click",ev=>{
     return;}
   if(b.id==="resetBtn"){ask("¿Reiniciar el torneo? Se borran todos los puntos y resultados.",()=>commit(()=>{const keep={order:S.order,ordT:true,durC:S.durC,durE:S.durE,names:S.names,rev:S.rev,protESP:S.protESP};S=Object.assign(fresh(),keep);}));return;}
 });
-document.addEventListener("click",e=>{if(!document.body.classList.contains("tv")||!e.target.closest("#v-tv"))return;const a=e.clientX<innerWidth/2?"prev":"next";const sh=shownR()||RONDAS[RONDAS.length-1].id;let i=RONDAS.findIndex(x=>x.id===sh);i=Math.max(0,Math.min(RONDAS.length-1,i+(a==="next"?1:-1)));commit(()=>{S.tvR=RONDAS[i].id;});});
+document.addEventListener("click",e=>{if(!document.body.classList.contains("tv")||!e.target.closest("#v-tv"))return;goRonda(e.clientX<innerWidth/2?"prev":"next");});
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement){document.body.classList.remove("tv");renderNav();}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.body.classList.remove("tv");renderNav();}});
 $("durC").addEventListener("change",e=>commit(()=>{S.durC=+e.target.value;}));
