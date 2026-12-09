@@ -268,6 +268,7 @@ body.tv .msg{flex:0 0 auto;margin:0;font-size:min(1.4vw,2.2vh)}
 body.tv .msg:empty{display:none}
 body.tv #v-tabla.on,body.tv #v-llaves.on{flex:1;min-height:0;overflow:auto;padding:1vmin 2vmin}body.tv #v-tabla table{font-size:min(2vw,3.2vh)}body.tv #v-tabla th,body.tv #v-tabla td{padding:1.2vh 1.4vw}body.tv #v-tabla td.pos,body.tv #v-tabla td.pts{font-size:min(2.6vw,4vh)}body.tv #v-tabla .mini{width:min(4vw,6vh);height:min(3vw,4.5vh)}body.tv #v-tabla .card h3,body.tv #v-llaves h4{font-size:min(2.4vw,3.6vh)}
 #v-tv{display:none}body.tv #v-tv.on{display:flex;flex-direction:column;flex:1;min-height:0;gap:2vmin;padding:1vmin 2vmin 2vmin;animation:in .45s ease}
+.rnav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px}.rnav .rnavt{flex:1;min-width:160px;text-align:center;font-size:14px;color:var(--mute)}.rnav .rnavt b{color:var(--ink)}
 .tvr-h{text-align:center}.tvr-n{font-size:min(2vw,3vh);color:var(--mute);letter-spacing:.14em;font-weight:600}.tvr-h h2{margin:.4vh 0;font-size:min(6.5vw,9vh);letter-spacing:-.03em;line-height:1.05}.tvr-h p{margin:0 auto;max-width:70vw;font-size:min(1.9vw,2.8vh);color:var(--mute);line-height:1.3}
 .tvr-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);gap:1.6vmin}
 .tvc{border-radius:2.4vmin;background:var(--g-fill,rgba(255,255,255,.06));border:1px solid var(--g-line,rgba(255,255,255,.14));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2vmin;padding:2vmin;text-align:center;min-height:0}
@@ -289,6 +290,7 @@ body.tv #v-tabla.on,body.tv #v-llaves.on{flex:1;min-height:0;overflow:auto;paddi
 </style>
 <section class="view" id="v-rondas">
   <div class="guide" id="guideR"></div>
+  <div class="rnav ctrl" id="rnav"></div>
   <div class="rgrid" id="rondas"></div>
 </section>
 
@@ -448,7 +450,7 @@ async function connect(){
 const $=id=>document.getElementById(id);
 function flag(k,cls){return `<div class="${cls||"mini"}">${FLAGS[k]||""}</div>`;}
 function flash(t){lastMsg=t;$("msg").textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>{lastMsg="";$("msg").textContent="";},3500);}
-function render(){renderGuide();renderNav();renderLive();renderTable();renderBracket();renderRondas();renderTV();renderSettings();}
+function render(){renderGuide();renderNav();renderLive();renderTable();renderBracket();renderRondas();renderRnav();renderTV();renderSettings();}
 function rndBefore(idx){const t={};TEAMS.forEach(k=>t[k]=0);RONDAS.slice(0,idx).forEach(d=>{const p=rondaPts(d);TEAMS.forEach(k=>t[k]+=p[k]);});
   const R1=(S.rondas||{}).R1;return TEAMS.slice().sort((a,b)=>t[b]-t[a]||voteAvg(R1,b)-voteAvg(R1,a)||TEAMS.indexOf(a)-TEAMS.indexOf(b));}
 let openR=null;
@@ -504,12 +506,15 @@ const HOLD={};
 function tvStage(){const id=S.live,L=id&&S.matches[id];
   if(id&&!(L&&L.done))return "combat";
   if(id&&L&&L.done){if(!HOLD[id])HOLD[id]=Date.now();const left=12000-(Date.now()-HOLD[id]);if(left>0){setTimeout(()=>{try{renderNav();}catch(e){}},left+60);return "combat";}}
-  if(curRonda())return "ronda";
+  if(S.tvR||curRonda())return "ronda";
   if(!clasDone())return "tabla";
   return "llaves";}
-function renderTV(){const el=$("v-tv");if(!el)return;const cr=curRonda();if(!cr){el.innerHTML="";return;}
+function shownR(){return (S.tvR&&RONDAS.some(x=>x.id===S.tvR))?S.tvR:curRonda();}
+function renderRnav(){const el=$("rnav");if(!el)return;const sh=shownR()||RONDAS[RONDAS.length-1].id,i=RONDAS.findIndex(x=>x.id===sh),d=RONDAS[i],man=!!S.tvR;
+  el.innerHTML=`<button class="btn ghost" data-tvr="prev" ${i<=0?"disabled":""}>◀ Ronda anterior</button><span class="rnavt">La TV muestra: <b>Ronda ${i+1} · ${esc(d.n)}</b>${man?" (elegida)":" (automático)"}</span><button class="btn ghost" data-tvr="next" ${i>=RONDAS.length-1?"disabled":""}>Ronda siguiente ▶</button>${man?`<button class="btn ghost" data-tvr="auto">Automático</button>`:""}`;}
+function renderTV(){const el=$("v-tv");if(!el)return;const cr=shownR();if(!cr){el.innerHTML="";return;}
   const idx=RONDAS.findIndex(x=>x.id===cr),d=RONDAS[idx],r=(S.rondas||{})[d.id]||{},pts=rondaPts(d);
-  const head=`<div class="tvr-h"><div class="tvr-n">RONDA ${idx+1} DE ${RONDAS.length}</div><h2>${esc(d.n)}</h2><p>${esc(d.pts)}</p></div>`;
+  const head=`<div class="tvr-h"><div class="tvr-n">RONDA ${idx+1} DE ${RONDAS.length}${rondaDone(d)?" · TERMINADA":""}</div><h2>${esc(d.n)}</h2><p>${esc(d.pts)}</p></div>`;
   let body="";
   if(d.kind==="votes"){
     body=`<div class="tvr-grid">${TEAMS.map(k=>{const n=Object.keys(((r.votes||{})[k])||{}).length;const av=voteAvg(r,k);
@@ -616,6 +621,8 @@ document.addEventListener("click",ev=>{
   if(b.dataset.do==="reopen"){commit(()=>{m(S.live).done=false;});return;}
   if(b.dataset.o){commit(()=>{S.order=b.dataset.o;});return;}
   if(b.dataset.prot){commit(()=>{S.protESP=b.dataset.prot==="1";});return;}
+  if(b.dataset.tvr){const a=b.dataset.tvr;const sh=shownR()||RONDAS[RONDAS.length-1].id;let i=RONDAS.findIndex(x=>x.id===sh);
+    commit(()=>{if(a==="auto"){delete S.tvR;return;}i=Math.max(0,Math.min(RONDAS.length-1,i+(a==="next"?1:-1)));S.tvR=RONDAS[i].id;});return;}
   if(b.dataset.ropen!==undefined){openR=b.dataset.ropen||null;renderRondas();return;}
   const RR=()=>{S.rondas=S.rondas||{};return S.rondas;};
   if(b.dataset.pstart){const id=b.dataset.pstart,idx=RONDAS.findIndex(x=>x.id===id);commit(()=>{RR()[id]={order:rndBefore(idx),log:[],t:{run:false,start:0,acc:0}};});return;}
