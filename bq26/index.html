@@ -69,7 +69,7 @@ nav a.on{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .sync i{width:7px;height:7px;border-radius:50%;background:var(--mute);display:inline-block}
 .sync.online i{background:var(--ok)}.sync.local i{background:#ff9f0a}
 body.tv .top,body.tv .ctrl{display:none!important}
-#tvExit{display:none}body.tv #tvExit{display:block!important;position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:60;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600;color:#fff;background:rgba(60,60,64,.75);border:1px solid rgba(255,255,255,.25);opacity:.55}body.tv #tvExit:active{opacity:1}
+#tvExit{display:none}body.tv #tvExit{display:flex!important;align-items:center;justify-content:center;position:fixed;top:max(6px,env(safe-area-inset-top));right:8px;z-index:60;width:34px;height:34px;padding:0;border-radius:50%;font-size:16px;line-height:1;color:#fff;background:rgba(60,60,64,.8);border:1px solid rgba(255,255,255,.25);opacity:.7}body.tv #tvExit:active{opacity:1}body.tv main{padding-top:calc(max(6px,env(safe-area-inset-top)) + 40px)!important}
 @media (max-width:640px){nav{margin-left:0;width:100%;justify-content:space-between}}
 </style>
 <header class="top">
@@ -629,5 +629,5 @@ setInterval(()=>{const c=$("clock");if(!c||!S.timer.run)return;const r=remaining
 render();
 connect();syncClock();setInterval(syncClock,10*60e3);
 </script>
-<button id="tvExit" class="btn ghost">✕ Salir del modo TV</button></body>
+<button id="tvExit" class="btn ghost" aria-label="Salir del modo TV">✕</button></body>
 </html>
