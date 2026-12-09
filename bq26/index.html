@@ -69,6 +69,7 @@ nav a.on{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .sync i{width:7px;height:7px;border-radius:50%;background:var(--mute);display:inline-block}
 .sync.online i{background:var(--ok)}.sync.local i{background:#ff9f0a}
 body.tv .top,body.tv .ctrl{display:none!important}
+#tvExit{display:none}body.tv #tvExit{display:block!important;position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:60;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600;color:#fff;background:rgba(60,60,64,.75);border:1px solid rgba(255,255,255,.25);opacity:.55}body.tv #tvExit:active{opacity:1}
 @media (max-width:640px){nav{margin-left:0;width:100%;justify-content:space-between}}
 </style>
 <header class="top">
@@ -576,6 +577,7 @@ document.addEventListener("click",ev=>{
   if(b.dataset.rreopen){const id=b.dataset.rreopen;commit(()=>{const r=RR()[id];if(r)r.ended=false;});return;}
   if(b.dataset.rw){const e=b.dataset.rw;commit(()=>{S.rondas=S.rondas||{};const r=S.rondas.R4=S.rondas.R4||{};if(r.win===e){delete r.win;delete r.teams;return;}const o=rndBefore(3);r.teams=r.teams||{A:[o[0],o[3]],B:[o[1],o[2]]};r.win=e;});return;}
   if(b.dataset.rclear){commit(()=>{if(S.rondas)delete S.rondas[b.dataset.rclear];});return;}
+  if(b.id==="tvExit"){document.body.classList.remove("tv");try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}return;}
   if(b.id==="tvBtn"){location.hash="#vivo";document.body.classList.add("tv");const el=document.documentElement;
     if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});return;}
   if(b.id==="alarmBtn"){alarm();return;}
@@ -627,5 +629,5 @@ setInterval(()=>{const c=$("clock");if(!c||!S.timer.run)return;const r=remaining
 render();
 connect();syncClock();setInterval(syncClock,10*60e3);
 </script>
-</body>
+<button id="tvExit" class="btn ghost">✕ Salir del modo TV</button></body>
 </html>
