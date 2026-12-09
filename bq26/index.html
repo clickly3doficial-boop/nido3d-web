@@ -155,7 +155,8 @@ th{font-size:12px;color:var(--mute);font-weight:500;letter-spacing:0}
 tbody tr:last-child td{border-bottom:0}
 th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
 td.pos{font-size:19px;font-weight:600;width:48px;color:var(--mute)}
-td.team{display:flex;align-items:center;gap:12px;font-weight:600}
+td.team{font-weight:600}td.team .tm{display:flex;align-items:center;gap:10px}td.team .tx{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}.tchip{font-size:10px;font-weight:600;color:var(--mute);letter-spacing:0;margin-top:2px;white-space:nowrap}.tchip.g{color:#ffd60a}.tchip.ok{color:var(--ok)}tr.out td{opacity:.5}tr.out .tx>b{text-decoration:line-through;text-decoration-thickness:2px}tr.out .tchip{text-decoration:none;opacity:1}
+@media (max-width:760px){table{min-width:0}th,td{padding:10px 5px;font-size:13px}td.pos{width:22px;font-size:16px;padding-left:10px}td.team .tm{gap:7px}.mini{width:26px;height:19px}td.pts{font-size:16px}th:first-child,td.pos{padding-right:2px}#tbody td:nth-child(7),#tbody td:nth-child(8),.wrapx thead th:nth-child(7),.wrapx thead th:nth-child(8){display:none}}
 td.pts{font-size:19px;font-weight:700;color:var(--accent)}
 .mini{width:32px;height:24px;flex:0 0 auto;border-radius:5px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
 .mini img{width:100%;height:100%;display:block;object-fit:cover}
@@ -520,9 +521,20 @@ function renderLive(){
     :`<li><span></span><span></span><span class="v">Sin acciones todavía</span><span></span></li>`;
   $("msg").textContent=lastMsg;
 }
+function finalState(){
+  const s=standings(),st={};s.forEach((r,i)=>st[r.k]={rank:i+1,pos:i+1,chip:"",out:false,cls:""});
+  if(!clasDone())return st;
+  const e=elimList(),res=x=>{if(!x.a||!S.matches[x.id]?.done)return null;const w=winnerOf(x);return w?{w,l:w===x.a?x.b:x.a}:null;};
+  [e[0],e[1]].forEach(x=>{const r=res(x);if(!r)return;st[r.w].rank=1.5;st[r.w].chip="A la final";st[r.w].cls="ok";st[r.l].rank=3.5;st[r.l].chip="Va por el 3.º";st[r.l].out=true;});
+  const f=res(e[3]),t=res(e[2]);
+  if(f){st[f.w].rank=1;st[f.w].pos=1;st[f.w].chip="Campeón";st[f.w].cls="g";st[f.w].out=false;st[f.l].rank=2;st[f.l].pos=2;st[f.l].chip="Subcampeón";st[f.l].out=false;}
+  if(t){st[t.w].rank=3;st[t.w].pos=3;st[t.w].chip="3.er puesto";st[t.w].out=false;st[t.l].rank=4;st[t.l].pos=4;st[t.l].chip="4.º puesto";st[t.l].out=true;}
+  return st;
+}
 function renderTable(){
-  const s=standings();
-  $("tbody").innerHTML=s.map((r,i)=>`<tr><td class="pos">${i+1}</td><td class="team">${flag(r.k)}<span>${r.k}</span></td><td>${r.pj}</td><td>${r.g}</td><td>${r.e}</td><td>${r.p}</td><td>${r.pf}</td><td>${r.pc}</td><td>${r.pf-r.pc>0?"+":""}${r.pf-r.pc}</td><td>${r.rnd}</td><td class="pts">${r.pts}</td></tr>`).join("");
+  const fs=finalState();
+  const s=standings().map((r,i)=>({r,i})).sort((a,b)=>fs[a.r.k].rank-fs[b.r.k].rank||a.i-b.i).map(o=>o.r);
+  $("tbody").innerHTML=s.map((r,i)=>`<tr class="${fs[r.k].out?"out":""}"><td class="pos">${i+1}</td><td class="team"><div class="tm">${flag(r.k)}<div class="tx"><b>${r.k}</b>${fs[r.k].chip?`<span class="tchip ${fs[r.k].cls}">${fs[r.k].chip}</span>`:""}</div></div></td><td>${r.pj}</td><td>${r.g}</td><td>${r.e}</td><td>${r.p}</td><td>${r.pf}</td><td>${r.pc}</td><td>${r.pf-r.pc>0?"+":""}${r.pf-r.pc}</td><td>${r.rnd}</td><td class="pts">${r.pts}</td></tr>`).join("");
   $("results").innerHTML=clasList().map(c=>{const mm=S.matches[c.id];const d=mm?.done;const sa=score(c.id,0),sb=score(c.id,1);
     const cl=(me,ot)=>d?(me>ot?"w":me<ot?"l":""):"l";
     return `<div class="res"><span class="lb">${c.lb} · ${d?"FINAL":S.live===c.id?"EN VIVO":"PENDIENTE"}</span>
