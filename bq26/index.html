@@ -186,7 +186,7 @@ body.tv.goldm .tvnav .btn{box-shadow:0 0 3vmin rgba(255,190,40,.5)}
 .mid .lbl{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1}
 .mid .stage{font-size:13px;color:var(--mute);letter-spacing:0}
 .clock{font-size:clamp(44px,5vw,64px);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1}
-.clock.zero{color:#ff3b30}
+.clock.zero{color:#ff3b30}.clock .gl{display:block;font-size:.42em;letter-spacing:.08em;font-weight:800}
 .state{font-size:12px;font-weight:600;padding:4px 11px;border-radius:999px;background:var(--fill);letter-spacing:0}
 .state.live{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
 .state.done{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
@@ -513,6 +513,8 @@ function runSec(t){return t.run?Math.max(0,(tnow(t)-t.start)/1000):0;}
 function elapsed(){const t=S.timer;return t.acc+runSec(t);}
 function curDur(){return S.live&&!isClas(S.live)?(S.durE||300):(S.durC||180);}
 function remaining(){const d=curDur();return Math.min(d,Math.max(0,d-elapsed()));}
+function goldEl(mm){return Math.max(0,elapsed()-(mm.goldAt==null?curDur():mm.goldAt));}
+function goldTxt(mm){return `<span class="gl">BQ GOLD</span><span id="gct">${fmt(goldEl(mm))}</span>`;}
 function fmt(s){s=Math.ceil(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
 
 /* ---------- persistencia ---------- */
@@ -673,7 +675,7 @@ function renderLive(){
   const r=remaining();
   $("board").innerHTML=side(x.a,0,sa,sa>sb)+
     `<div class="mid"><div class="lbl">${esc(x.lb)}</div><div class="stage">${esc(x.st)}</div>
-      <div class="clock num ${r<=0&&!mm.gold?"zero":""}" id="clock">${mm.gold?"BQ GOLD":r<=0?"TIEMPO":fmt(r)}</div>
+      <div class="clock num ${r<=0&&!mm.gold?"zero":""}" id="clock">${mm.gold?goldTxt(mm):r<=0?"TIEMPO":fmt(r)}</div>
       <span class="state ${mm.done?"done":"live"}">${mm.done?"Finalizado":"En juego"}</span>${mm.done?`<div class="winl">${winnerOf(x)?"Gana "+winnerOf(x):"Empate"}</div>`:""}${protect(x)&&!clas?`<span class="safe">Sin derribo · protección ESP</span>`:""}${mm.gold&&!mm.done?`<span class="safe">BQ Gold · gana el primer punto en el torso</span>`:""}
       <div class="row ctrl"><button class="btn" data-t="toggle" ${mm.done?"disabled":""}>${S.timer.run?"Pausar":"Iniciar"}</button><button class="btn ghost" data-t="reset">Reiniciar reloj</button>${!S.timer.run&&!mm.done&&IOS?`<button class="btn ghost" data-ios="combat">Iniciar + temporizador iPhone</button>`:""}</div></div>`+
     side(x.b,1,sb,sb>sa);
@@ -866,14 +868,14 @@ function autoEnd(){const id=S.live;if(!id||remaining()>0)return;if(!isClas(id)){
 const GA={};
 function goldAsk(id){const x=find(id);if(!x||isClas(id))return;GA[id]=1;
   choose(`Empate ${score(id,0)}–${score(id,1)}. ¿Iniciar BQ Gold? Sin tiempo: gana el primero que haga un punto en el torso.`,["Iniciar BQ Gold","No: alguien se rinde"],o=>{
-    if(o==="Iniciar BQ Gold"){commit(()=>{m(id).gold=true;S.timer.acc=elapsed();S.timer.run=false;});flash("BQ Gold: el primer punto en el torso gana.");return;}
+    if(o==="Iniciar BQ Gold"){commit(()=>{m(id).gold=true;m(id).goldAt=elapsed();S.timer.acc=elapsed();S.timer.run=false;});flash("BQ Gold: el primer punto en el torso gana.");return;}
     choose("¿Qué equipo gana? El otro se rinde.",[x.a,x.b],w=>commit(()=>{const mm=m(id);mm.ev.push({s:w===x.a?1:0,k:"rinde",t:Math.round(elapsed())});mm.done=true;S.timer.acc=elapsed();S.timer.run=false;flash(`${w} gana: el otro equipo se rindió.`);}));});}
 const LAST={};function watch(key,left){watch10(key,left);const prev=LAST[key];LAST[key]=left;if(prev!==undefined&&prev>0&&left<=0)alarm();}
 setInterval(()=>{if(S.timer&&S.timer.run){watch("c:"+S.live+":"+S.timer.start,remaining());autoEnd();}
   Object.keys(S.rondas||{}).forEach(id=>{const r=S.rondas[id];if(r&&r.t&&r.t.run&&!r.ended)watch("p:"+id+":"+(r.t.start),id==="R4"?warLeft(r):platLeft(r));});warAuto();},250);
 setInterval(()=>{document.querySelectorAll("[data-pclock]").forEach(c=>{const r=(S.rondas||{})[c.dataset.pclock];if(!r||!r.t||!r.t.run)return;const l=platLeft(r);c.textContent=l<=0?"TIEMPO":fmt(l);c.classList.toggle("zero",l<=0);});},250);
 setInterval(()=>{document.querySelectorAll("[data-wclock]").forEach(c=>{const r=(S.rondas||{}).R4;const l=warLeft(r);const run=r&&r.t&&r.t.run&&!r.ended;if(r&&r.ended&&r.endWhy==="gap"&&r.t){}c.textContent=l<=0?"TIEMPO":fmt(l);c.classList.toggle("zero",l<=0);});},250);
-setInterval(()=>{const c=$("clock");if(!c||!S.timer.run)return;const r=remaining();c.textContent=r<=0?"TIEMPO":fmt(r);c.classList.toggle("zero",r<=0);},250);
+setInterval(()=>{const c=$("clock");if(!c||!S.timer.run)return;const gq=S.live&&S.matches[S.live];if(gq&&gq.gold){const g=$("gct");if(g)g.textContent=fmt(goldEl(gq));return;}const r=remaining();c.textContent=r<=0?"TIEMPO":fmt(r);c.classList.toggle("zero",r<=0);},250);
 render();
 connect();syncClock();setInterval(syncClock,10*60e3);
 </script>
