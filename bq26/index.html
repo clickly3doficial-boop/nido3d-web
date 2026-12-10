@@ -56,6 +56,7 @@ body.tv::before{opacity:.6}
 <script src="config.js"></script>
 </head>
 <body>
+<div id="goldfx"></div>
 
 <style>
 .top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px max(16px,calc((100% - 1200px)/2));background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -140,6 +141,25 @@ main{padding:28px max(16px,calc((100% - 1200px)/2)) 60px}
 .plogo{animation:pin 1.1s cubic-bezier(.18,.9,.25,1.1) both,bob 3.6s 1.3s ease-in-out infinite}
 .ppod img{animation:bob 3.4s ease-in-out infinite}.ppod .c2 img{animation-delay:-1s}.ppod .c3 img{animation-delay:-2s}.pref img{animation:bob 3.4s ease-in-out infinite}.pref div:nth-child(2) img{animation-delay:-1s}.pref div:nth-child(3) img{animation-delay:-2s}
 .pkick{animation:pfade .8s .35s both,wig 3s 1.2s ease-in-out infinite}
+
+#goldfx{display:none}
+body.tv.goldm #goldfx{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;container-type:size;background:radial-gradient(110% 80% at 50% 45%,rgba(255,196,60,.34),rgba(120,70,0,.28) 55%,rgba(20,10,0,.9) 100%);animation:gbgp 3.2s ease-in-out infinite}
+@keyframes gbgp{0%,100%{filter:brightness(.92)}50%{filter:brightness(1.18)}}
+#goldfx .rays{--glow:rgba(255,205,70,.55);top:48%;opacity:.7}
+#goldfx .spk{--c1:#fff3c4;--c2:#ffb800}
+#goldfx .gc{position:absolute;top:-6cqh;left:var(--x);width:1.3cqh;height:2.2cqh;background:var(--c);border-radius:.3cqh;opacity:.9;animation:pfall var(--t) var(--d) linear infinite}
+#goldfx .gline{position:absolute;left:0;right:0;height:.6cqh;background:linear-gradient(90deg,transparent,#ffe08a,transparent);opacity:.7}#goldfx .gline.t{top:0}#goldfx .gline.b{bottom:0}
+body.tv.goldm main,body.tv.goldm #v-vivo{position:relative;z-index:1}
+body.tv.goldm .side,body.tv.goldm .mid{background:linear-gradient(150deg,rgba(255,226,140,.30),rgba(255,170,30,.10) 55%,rgba(60,35,0,.55));box-shadow:0 0 0 .25vmin rgba(255,214,110,.75),0 0 5vmin rgba(255,184,40,.55),inset 0 0 6vmin rgba(255,200,70,.18);animation:gedge 2.4s ease-in-out infinite}
+@keyframes gedge{0%,100%{box-shadow:0 0 0 .25vmin rgba(255,214,110,.6),0 0 3vmin rgba(255,184,40,.35),inset 0 0 5vmin rgba(255,200,70,.12)}50%{box-shadow:0 0 0 .35vmin rgba(255,230,140,.95),0 0 8vmin rgba(255,190,40,.8),inset 0 0 8vmin rgba(255,200,70,.28)}}
+body.tv.goldm .score,body.tv.goldm .side.lead .score{background:linear-gradient(180deg,#fff7d1 0%,#ffd75e 45%,#c98a0b 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 2vmin rgba(255,190,40,.6))}
+body.tv.goldm .clock{font-size:min(6vw,9vh);background:linear-gradient(100deg,#b8780a 10%,#fff3b0 35%,#ffd23c 50%,#fff3b0 65%,#b8780a 90%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;letter-spacing:.02em;animation:gshim 2.4s linear infinite,gpul 1.6s ease-in-out infinite;filter:drop-shadow(0 0 1.6vmin rgba(255,190,40,.8))}
+@keyframes gshim{to{background-position:-250% 0}}@keyframes gpul{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+body.tv.goldm .mid .lbl,body.tv.goldm .code{color:#ffe9a8}
+body.tv.goldm .mid .stage{color:#ffd98a}
+body.tv.goldm .state.live{background:rgba(255,200,60,.28);color:#ffe9a8}
+body.tv.goldm .safe{background:rgba(255,200,60,.2);color:#ffe9a8}
+body.tv.goldm .tvnav .btn{box-shadow:0 0 3vmin rgba(255,190,40,.5)}
 .premprev{aspect-ratio:16/9;border-radius:18px;overflow:hidden;margin-top:14px;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 18px 40px rgba(0,0,0,.5);display:none}.premprev.on{display:block}
 
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -528,7 +548,7 @@ async function connect(){
 const $=id=>document.getElementById(id);
 function flag(k,cls){return `<div class="${cls||"mini"}">${FLAGS[k]||""}</div>`;}
 function flash(t){lastMsg=t;$("msg").textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>{lastMsg="";$("msg").textContent="";},3500);}
-function render(){renderGuide();renderNav();renderLive();renderTable();renderBracket();renderRondas();renderRnav();renderTvnav();renderTV();renderPrem();renderSettings();}
+function render(){renderGuide();renderNav();renderLive();renderTable();renderBracket();renderRondas();renderRnav();renderTvnav();renderTV();renderPrem();renderSettings();{const q=S.live&&S.matches[S.live];document.body.classList.toggle("goldm",!!(q&&q.gold&&(!document.body.classList.contains("tv")||tvStage()==="combat")));}}
 function rndBefore(idx){const t={};TEAMS.forEach(k=>t[k]=0);RONDAS.slice(0,idx).forEach(d=>{const p=rondaPts(d);TEAMS.forEach(k=>t[k]+=p[k]);});
   const R1=(S.rondas||{}).R1;return TEAMS.slice().sort((a,b)=>t[b]-t[a]||voteAvg(R1,b)-voteAvg(R1,a)||TEAMS.indexOf(a)-TEAMS.indexOf(b));}
 let openR=null;
@@ -754,6 +774,12 @@ function renderPrem(){const open=!!(S.prem&&S.prem.open),i=open?(S.prem.step||0)
     :`<button class="btn" data-prem="start">${p.real?"Iniciar premiación":"Ensayar premiación"}</button>`;}
 document.addEventListener("keydown",e=>{if(!(S.prem&&S.prem.open))return;const t=e.target;if(t&&/INPUT|SELECT|TEXTAREA/.test(t.tagName))return;
   if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"){e.preventDefault();premGo(1);}else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();premGo(-1);}});
+
+(function(){const g=document.getElementById("goldfx");if(!g)return;const R=(a,b)=>a+Math.random()*(b-a);let h='<div class="gline t"></div><div class="gline b"></div><div class="rays"></div><div class="rays r2" style="--glow:rgba(255,205,70,.55)"></div>';
+for(let j=0;j<3;j++)h+=`<div class="ring" style="--d:${j*1.07}s;--c1:#ffe08a;top:48%"></div>`;
+for(let j=0;j<34;j++)h+=`<span class="spk" style="--x:${R(2,96).toFixed(1)}%;--y:${R(3,92).toFixed(1)}%;--s:${R(2.4,5.6).toFixed(1)}cqh;--t:${R(1.4,3.2).toFixed(2)}s;--d:${(-R(0,3)).toFixed(2)}s">✦</span>`;
+const cs=["#ffe08a","#ffbf3c","#fff3c4","#e9a21b"];for(let j=0;j<44;j++)h+=`<i class="gc" style="--x:${R(0,100).toFixed(1)}%;--t:${R(3,6.5).toFixed(2)}s;--d:${(-R(0,6)).toFixed(2)}s;--r:${Math.round(R(360,900))}deg;--c:${cs[j%4]}"></i>`;
+g.innerHTML=h;})();
 function renderSettings(){
   document.querySelectorAll("#segOrder button").forEach(b=>b.classList.toggle("on",b.dataset.o===S.order));
   document.querySelectorAll("#segProt button").forEach(b=>b.classList.toggle("on",(b.dataset.prot==="1")===(S.protESP!==false)));
