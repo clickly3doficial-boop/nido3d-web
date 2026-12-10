@@ -166,6 +166,13 @@ body.tv.goldm .tvnav .btn{box-shadow:0 0 3vmin rgba(255,190,40,.5)}
 @keyframes q27{0%{opacity:0;transform:scale(.1) rotate(-25deg)}60%{opacity:1}100%{opacity:1;transform:none}}
 .pdate{font-size:7.4cqh;font-weight:800;letter-spacing:-.02em;color:#fff;animation:pfade .9s 1.3s both}
 .psoon{font-size:3.4cqh;letter-spacing:.5em;text-transform:uppercase;color:#ffd36a;font-weight:700;padding-left:.5em;animation:pfade .9s 1.8s both,wig 2.4s 2.6s ease-in-out infinite}
+.pstage.blk{background:#000;gap:3.4cqh}
+.pstage.blk .psee{animation:pfade 1.6s .5s both;background:none;color:#e8e8ec;-webkit-text-fill-color:#e8e8ec;font-size:6.4cqh;font-weight:600;letter-spacing:.02em}
+.pstage.blk .pdots{display:none}
+.pstage.blk .pq27{height:40cqh;filter:none;animation:q27s 2.4s cubic-bezier(.2,.7,.2,1) both}
+@keyframes q27s{0%{opacity:0;transform:scale(.92)}100%{opacity:1;transform:none}}
+.pstage.blk .pdate{font-size:6cqh;font-weight:700;color:#f5f5f7;animation:pfade 1.4s 1.8s both}
+.pstage.blk .psoon{color:#9a9aa2;font-weight:600;letter-spacing:.6em;animation:pfade 1.4s 2.6s both}
 .premprev{aspect-ratio:16/9;border-radius:18px;overflow:hidden;margin-top:14px;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 18px 40px rgba(0,0,0,.5);display:none}.premprev.on{display:block}
 
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -765,10 +772,10 @@ function premHTML(i){const st=premSteps(),s=st[Math.max(0,Math.min(st.length-1,i
   else if(s.t==="end"){const c=(cl,r,k,im)=>`<div class="${cl}"><img src="${img(im)}" alt="">${flag(k)}<span>${esc(COUNTRY[k]||k)}</span><small>${r}</small></div>`;
     h=`<div class="pstage">${ens}<div class="pbig" style="font-size:8.6cqh">Gracias por jugar BQ26</div><div class="ppod">${c("c2","2.º",p.s,"plata")}${c("c1","1.º",p.g,"oro")}${c("c3","3.º",p.b,"bronce")}</div>
     <div class="pref"><div><img src="${img("arb_azul")}" alt="">Facu<small>Organizador</small></div><div><img src="${img("arb_rosa")}" alt="">Pía<small>Árbitra</small></div><div><img src="${img("arb_rosa")}" alt="">Emma<small>Árbitra</small></div></div></div>`;}
-  if(s.t==="see")h=`<div class="pstage">${ens}<div class="psee">Los esperamos en</div><div class="pdots"><span>•</span><span>•</span><span>•</span></div></div>`;
-  else if(s.t==="bq27")h=`<div class="pstage">${ens}<img class="pq27" src="${PQ27}" alt="BQ27"><div class="pdate">Febrero de 2027</div><div class="psoon">Próximamente</div></div>`;
+  if(s.t==="see")h=`<div class="pstage blk">${ens}<div class="psee">Los esperamos en</div><div class="pdots"><span>•</span><span>•</span><span>•</span></div></div>`;
+  else if(s.t==="bq27")h=`<div class="pstage blk">${ens}<img class="pq27" src="${PQ27}" alt="BQ27"><div class="pdate">Febrero de 2027</div><div class="psoon">Próximamente</div></div>`;
   const kd=s.t==="bq27"?"oro":s.t==="coin"?(s.img==="oro"?"oro":"coin"):s.t,cl=(h.match(/class="pstage ?([a-z]*)"/)||[])[1]||"";
-  h=h.replace(/(<div class="pstage[^"]*">)/,"$1"+premFx(kd,cl));
+  if(s.t!=="see"&&s.t!=="bq27")h=h.replace(/(<div class="pstage[^"]*">)/,"$1"+premFx(kd,cl));
   h=h.replace(/<img class="pcoin" src="([^"]+)" alt="([^"]*)">/g,(m,u,a)=>`<div class="cw"><img class="pcoin" src="${u}" alt="${a}"><div class="shine" style="-webkit-mask-image:url(${u});mask-image:url(${u})"></div></div>`);
   h=h.replace(/<div class="ptit">([^<]*)<\/div>/,(m,t)=>`<div class="ptit">${premWords(t)}</div>`);
   return h;}
