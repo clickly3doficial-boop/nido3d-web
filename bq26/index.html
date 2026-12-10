@@ -173,6 +173,33 @@ body.tv.goldm .tvnav .btn{box-shadow:0 0 3vmin rgba(255,190,40,.5)}
 @keyframes q27s{0%{opacity:0;transform:scale(.92)}100%{opacity:1;transform:none}}
 .pstage.blk .pdate{font-size:6cqh;font-weight:700;color:#f5f5f7;animation:pfade 1.4s 1.8s both}
 .pstage.blk .psoon{color:#9a9aa2;font-weight:600;letter-spacing:.6em;animation:pfade 1.4s 2.6s both}
+
+/* ===== modo ligero TV: sin blur de fondo, sin animar filtros/sombras ===== */
+body.tv *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.tv .side,body.tv .mid,body.tv .tvc,body.tv .act,body.tv .btn.ghost,body.tv .log{background:rgba(40,40,44,.86)!important}
+body.tv.premon main,body.tv.premon .tvnav{visibility:hidden}body.tv.premon #v-prem{visibility:visible}
+body.tv.goldm #goldfx{animation:none;background:radial-gradient(110% 80% at 50% 45%,rgba(255,196,60,.42),rgba(120,70,0,.30) 55%,rgba(20,10,0,.92) 100%)}
+body.tv.goldm #goldfx .rays.r2{display:none}
+body.tv.goldm #goldfx .rays{width:170cqh;height:170cqh;margin:-85cqh 0 0 -85cqh;will-change:transform}
+body.tv.goldm .side,body.tv.goldm .mid{animation:none!important;background:linear-gradient(150deg,rgba(120,84,12,.95),rgba(70,44,4,.95))!important;box-shadow:0 0 0 .3vmin rgba(255,214,110,.85),0 0 4vmin rgba(255,184,40,.45)}
+body.tv.goldm .score,body.tv.goldm .side.lead .score{filter:none}
+body.tv.goldm .clock{animation:gpul 1.8s ease-in-out infinite;filter:none;background-size:100% 100%;will-change:transform}
+#goldfx .spk,.fx .spk{text-shadow:none}
+.cw{filter:none!important;animation:pin 1.3s cubic-bezier(.18,.9,.25,1.12) both,bob 3.6s 1.4s ease-in-out infinite!important;will-change:transform}
+.cw .pcoin{filter:drop-shadow(0 2cqh 3cqh rgba(0,0,0,.6)) drop-shadow(0 0 5cqh var(--glow))!important}
+.cw .shine{display:none}
+.fw i{box-shadow:none!important}
+.ring,.rays,.pconf i,.fx .bub{will-change:transform}
+body.tv.goldm #goldfx .rays{animation:none!important;will-change:auto;opacity:.5}
+body.tv.goldm #goldfx .ring{display:none}
+body.tv.goldm #goldfx .spk{animation:twko var(--t) var(--d) ease-in-out infinite}
+body.tv.goldm #goldfx .gc,body.tv.goldm #goldfx .spk{will-change:transform,opacity;contain:strict}
+body.tv #v-prem .rays{animation:none!important;opacity:.45}
+body.tv #v-prem .rays.r2,body.tv #v-prem .ring,body.tv #v-prem .bub{display:none}
+body.tv #v-prem .spk{animation:twko var(--t) var(--d) ease-in-out infinite;will-change:opacity}
+body.tv #v-prem .pconf i{contain:strict}
+body.tv #v-prem .pstage{contain:strict}
+@keyframes twko{0%,100%{opacity:0}50%{opacity:1}}
 .premprev{aspect-ratio:16/9;border-radius:18px;overflow:hidden;margin-top:14px;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 18px 40px rgba(0,0,0,.5);display:none}.premprev.on{display:block}
 
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -669,6 +696,7 @@ function renderTV(){const el=$("v-tv");if(!el)return;const cr=shownR();if(!cr){e
     body=`<div class="tvw"><div class="tvw-g">${card("A")}<div class="tvw-m"><div class="tvw-t ${warLeft(r)<=0?"zero":""}" data-wclock>${warLeft(r)<=0?"TIEMPO":fmt(warLeft(r))}</div><div class="vs">VS</div><div class="tvw-d">${lead?`+${Math.abs(ta-tb)}<small>de ventaja</small>`:"<small>EMPATE</small>"}</div></div>${card("B")}</div><div class="tvbar"><i class="a" style="width:${pa}%"></i><i class="b" style="width:${100-pa}%"></i></div>${r.ended?`<div class="tvwin">${lead?"Gana el Equipo "+lead:"Empate"}${lead&&r.endWhy==="gap"?" · 100 de ventaja":r.endWhy==="time"?" · se acabó el tiempo":""}</div>`:""}</div>`;
   }
   el.innerHTML=head+body;}
+function setBoard(h){const b=$("board"),k=h.replace(/(id="clock"[^>]*>)[\s\S]*?(<\/div>)/,"$1$2");if(b.__k===k){const c=$("clock"),m=h.match(/id="clock"[^>]*>([\s\S]*?)<\/div>/);if(c&&m&&c.innerHTML!==m[1])c.innerHTML=m[1];return;}b.__k=k;b.innerHTML=h;}
 function renderLive(){
   const list=allMatches();
   $("chips").innerHTML=list.map(x=>{const mm=S.matches[x.id];const st=mm?.done?"done":(S.live===x.id?"live":"");const can=!!(x.a&&x.b);
@@ -686,12 +714,12 @@ function renderLive(){
       <button class="act minus" data-anular="${i}" ${mm.done||!sc?"disabled":""}><em>−</em>Anular punto</button></div>
     <div class="acts2 ctrl"><button class="act ycard" data-card="amarilla" data-side="${i}" ${mm.done?"disabled":""}>Amarilla</button><button class="act rcard" data-card="roja" data-side="${i}" ${mm.done?"disabled":""}>Roja</button></div></div>`;};
   const r=remaining();
-  $("board").innerHTML=side(x.a,0,sa,sa>sb)+
+  setBoard(side(x.a,0,sa,sa>sb)+
     `<div class="mid"><div class="lbl">${esc(x.lb)}</div><div class="stage">${esc(x.st)}</div>
       <div class="clock num ${r<=0&&!mm.gold?"zero":""}" id="clock">${mm.gold?goldTxt(mm):r<=0?"TIEMPO":fmt(r)}</div>
       <span class="state ${mm.done?"done":"live"}">${mm.done?"Finalizado":"En juego"}</span>${mm.done?`<div class="winl">${winnerOf(x)?"Gana "+winnerOf(x):"Empate"}</div>`:""}${protect(x)&&!clas?`<span class="safe">Sin derribo · protección ESP</span>`:""}${mm.gold&&!mm.done?`<span class="safe">BQ Gold · gana el primer punto en el torso</span>`:""}
       <div class="row ctrl"><button class="btn" data-t="toggle" ${mm.done?"disabled":""}>${S.timer.run?"Pausar":"Iniciar"}</button><button class="btn ghost" data-t="reset">Reiniciar reloj</button>${!S.timer.run&&!mm.done&&IOS?`<button class="btn ghost" data-ios="combat">Iniciar + temporizador iPhone</button>`:""}</div></div>`+
-    side(x.b,1,sb,sb>sa);
+    side(x.b,1,sb,sb>sa));
   $("matchBtns").innerHTML=mm.done
     ?`<button class="btn ghost" data-do="reopen">Reabrir combate</button>`
     :`<button class="btn ghost" data-do="undo" ${mm.ev.length?"":"disabled"}>Deshacer última acción</button><button class="btn pink" data-do="finish">Finalizar combate</button>`;
@@ -750,13 +778,13 @@ function premSteps(){const p=podium();return[
 function premWho(k){return k?`<div class="pwho">${flag(k)}<span>${esc(COUNTRY[k]||k)}</span></div>${S.names&&S.names[k]?`<div class="psub">${esc(S.names[k])}</div>`:""}`:"";}
 function premFx(kind,cls){const R=(a,b)=>a+Math.random()*(b-a),pal={g:["#ffe08a","#ffbf3c","#fff","#ffd36a","#e9a21b"],s:["#fff","#d7e0f2","#aebbd6","#8fa3c9"],b:["#ffd9b5","#e69a5c","#c9733a","#fff"],az:["#e8f6ff","#a9dcff","#7cc4ff","#fff"],ro:["#ffe6f0","#ffb3d1","#f58fb8","#fff"],n:["#ffd36a","#7cc4ff","#ffb3d1","#fff","#9bf0b5"]}[cls||"n"]||[];
   let h='<div class="fx"><div class="rays"></div><div class="rays r2"></div>';
-  for(let j=0;j<3;j++)h+=`<div class="ring" style="--d:${j*1.07}s"></div>`;
-  for(let j=0;j<26;j++)h+=`<span class="spk" style="--x:${R(2,96).toFixed(1)}%;--y:${R(3,92).toFixed(1)}%;--s:${R(2.4,5.2).toFixed(1)}cqh;--t:${R(1.6,3.4).toFixed(2)}s;--d:${(-R(0,3)).toFixed(2)}s">✦</span>`;
-  const nb=kind==="end"?18:10;for(let j=0;j<nb;j++)h+=`<i class="bub" style="--x:${R(0,98).toFixed(1)}%;--s:${R(2,6).toFixed(1)}cqh;--t:${R(6,11).toFixed(1)}s;--d:${(-R(0,10)).toFixed(1)}s;--dx:${R(-8,8).toFixed(1)}cqh"></i>`;
-  if(kind==="oro"||kind==="end"||kind==="big"){const nf=kind==="oro"?7:4;for(let f=0;f<nf;f++){let p="";const n=18;for(let q=0;q<n;q++){const a=q/n*6.283,r=R(9,17);p+=`<i style="--dx:${(Math.cos(a)*r).toFixed(1)}cqh;--dy:${(Math.sin(a)*r).toFixed(1)}cqh;--c:${pal[q%pal.length]};--d:${(f*.55).toFixed(2)}s"></i>`;}
+  for(let j=0;j<2;j++)h+=`<div class="ring" style="--d:${j*1.6}s"></div>`;
+  for(let j=0;j<12;j++)h+=`<span class="spk" style="--x:${R(2,96).toFixed(1)}%;--y:${R(3,92).toFixed(1)}%;--s:${R(2.4,5.2).toFixed(1)}cqh;--t:${R(1.6,3.4).toFixed(2)}s;--d:${(-R(0,3)).toFixed(2)}s">✦</span>`;
+  const nb=kind==="end"?6:3;for(let j=0;j<nb;j++)h+=`<i class="bub" style="--x:${R(0,98).toFixed(1)}%;--s:${R(2,6).toFixed(1)}cqh;--t:${R(6,11).toFixed(1)}s;--d:${(-R(0,10)).toFixed(1)}s;--dx:${R(-8,8).toFixed(1)}cqh"></i>`;
+  if(kind==="oro"||kind==="end"||kind==="big"){const nf=kind==="oro"?3:2;for(let f=0;f<nf;f++){let p="";const n=12;for(let q=0;q<n;q++){const a=q/n*6.283,r=R(9,17);p+=`<i style="--dx:${(Math.cos(a)*r).toFixed(1)}cqh;--dy:${(Math.sin(a)*r).toFixed(1)}cqh;--c:${pal[q%pal.length]};--d:${(f*.55).toFixed(2)}s"></i>`;}
     h+=`<div class="fw" style="--x:${R(8,92).toFixed(0)}%;--y:${R(8,52).toFixed(0)}%">${p}</div>`;}}
   h+='</div>';
-  const nc=kind==="oro"?90:kind==="end"?70:kind==="intro"?30:55;let c="";
+  const nc=kind==="oro"?24:kind==="end"?18:kind==="intro"?10:16;let c="";
   for(let j=0;j<nc;j++){const w=R(1,2.2);c+=`<i style="--x:${R(0,100).toFixed(1)}%;--t:${R(2.6,5.6).toFixed(2)}s;--d:${(-R(0,6)).toFixed(2)}s;--r:${Math.round(R(360,900))}deg;--c:${pal[j%pal.length]};width:${w.toFixed(1)}cqh;height:${(w*1.7).toFixed(1)}cqh"></i>`;}
   return h+`<div class="pconf">${c}</div>`;}
 function premWords(t){return t.split(" ").map((w,i)=>`<span class="w" style="--d:${(.7+i*.18).toFixed(2)}s">${w}</span>`).join("");}
@@ -783,7 +811,7 @@ function premGo(d){if(!(S.prem&&S.prem.open))return;commit(()=>{const n=premStep
 function premStart(){commit(()=>{S.prem={open:true,step:0};});}
 function premClose(){commit(()=>{S.prem={open:false,step:0};});}
 function renderPrem(){const open=!!(S.prem&&S.prem.open),i=open?(S.prem.step||0):0,p=podium(),key=open?i+"|"+p.g+p.s+p.b+p.real:"";
-  const tv=$("v-prem"),pv=$("premPrev");
+  document.body.classList.toggle("premon",open);const tv=$("v-prem"),pv=$("premPrev");
   if(tv&&tv.dataset.k!==key){tv.dataset.k=key;tv.innerHTML=open?premHTML(i):"";}
   if(pv){pv.classList.toggle("on",open);if(pv.dataset.k!==key){pv.dataset.k=key;pv.innerHTML=open?premHTML(i):"";}}
   const st=premSteps(),info=$("premInfo"),ctl=$("premCtl");if(!info||!ctl)return;
@@ -793,10 +821,10 @@ function renderPrem(){const open=!!(S.prem&&S.prem.open),i=open?(S.prem.step||0)
 document.addEventListener("keydown",e=>{if(!(S.prem&&S.prem.open))return;const t=e.target;if(t&&/INPUT|SELECT|TEXTAREA/.test(t.tagName))return;
   if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"){e.preventDefault();premGo(1);}else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();premGo(-1);}});
 
-(function(){const g=document.getElementById("goldfx");if(!g)return;const R=(a,b)=>a+Math.random()*(b-a);let h='<div class="gline t"></div><div class="gline b"></div><div class="rays"></div><div class="rays r2" style="--glow:rgba(255,205,70,.55)"></div>';
-for(let j=0;j<3;j++)h+=`<div class="ring" style="--d:${j*1.07}s;--c1:#ffe08a;top:48%"></div>`;
-for(let j=0;j<34;j++)h+=`<span class="spk" style="--x:${R(2,96).toFixed(1)}%;--y:${R(3,92).toFixed(1)}%;--s:${R(2.4,5.6).toFixed(1)}cqh;--t:${R(1.4,3.2).toFixed(2)}s;--d:${(-R(0,3)).toFixed(2)}s">✦</span>`;
-const cs=["#ffe08a","#ffbf3c","#fff3c4","#e9a21b"];for(let j=0;j<44;j++)h+=`<i class="gc" style="--x:${R(0,100).toFixed(1)}%;--t:${R(3,6.5).toFixed(2)}s;--d:${(-R(0,6)).toFixed(2)}s;--r:${Math.round(R(360,900))}deg;--c:${cs[j%4]}"></i>`;
+(function(){const g=document.getElementById("goldfx");if(!g)return;const R=(a,b)=>a+Math.random()*(b-a);let h='<div class="gline t"></div><div class="gline b"></div><div class="rays"></div>';
+for(let j=0;j<2;j++)h+=`<div class="ring" style="--d:${j*1.6}s;--c1:#ffe08a;top:48%"></div>`;
+for(let j=0;j<12;j++)h+=`<span class="spk" style="--x:${R(2,96).toFixed(1)}%;--y:${R(3,92).toFixed(1)}%;--s:${R(2.4,5.6).toFixed(1)}cqh;--t:${R(1.4,3.2).toFixed(2)}s;--d:${(-R(0,3)).toFixed(2)}s">✦</span>`;
+const cs=["#ffe08a","#ffbf3c","#fff3c4","#e9a21b"];for(let j=0;j<7;j++)h+=`<i class="gc" style="--x:${R(0,100).toFixed(1)}%;--t:${R(3,6.5).toFixed(2)}s;--d:${(-R(0,6)).toFixed(2)}s;--r:${Math.round(R(360,900))}deg;--c:${cs[j%4]}"></i>`;
 g.innerHTML=h;})();
 function renderSettings(){
   document.querySelectorAll("#segOrder button").forEach(b=>b.classList.toggle("on",b.dataset.o===S.order));
