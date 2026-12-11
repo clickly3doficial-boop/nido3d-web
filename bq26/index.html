@@ -416,6 +416,19 @@ body:not(.tv) .acts{padding:0 10px 10px;gap:6px}
 }
 
 body.tv .mid .row.ctrl{display:none!important}
+.tvvar{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vmin;text-align:center;animation:tvvin .35s ease}
+@keyframes tvvin{from{opacity:0}to{opacity:1}}
+.tvvar-card{width:min(15vw,22vh);aspect-ratio:2/3;border-radius:1.8vmin;background:linear-gradient(155deg,#5ab0ff 0%,#2997ff 45%,#0a5fd6 100%);box-shadow:inset 0 .3vmin 0 rgba(255,255,255,.5),0 2vmin 7vmin rgba(41,151,255,.45);display:flex;align-items:center;justify-content:center;transform:rotate(-6deg)}
+.tvvar-card span{font-size:min(4.4vw,6.6vh);font-weight:800;letter-spacing:.04em;color:#fff;text-shadow:0 .3vmin 1vmin rgba(0,0,0,.25)}
+.tvvar-t{font-size:min(5.6vw,8.4vh);font-weight:700;letter-spacing:-.03em;line-height:1;margin-top:1vmin}
+.tvvar-who{display:flex;align-items:center;gap:1.8vmin}
+.tvvar-f{width:min(6vw,9vh);border-radius:.8vmin;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.2)}.tvvar-f svg,.tvvar-f img{display:block;width:100%;height:auto}
+.tvvar-who b{font-size:min(4vw,6vh);font-weight:700;letter-spacing:-.02em}
+.tvvar-s{font-size:min(2.2vw,3.4vh);color:#9fd0ff;display:flex;align-items:center;gap:.8vmin}
+.tvvar-s i{width:.9vmin;height:.9vmin;border-radius:50%;background:#9fd0ff;animation:tvvd 1.2s infinite ease-in-out;opacity:.3}.tvvar-s i:nth-of-type(2){animation-delay:.2s}.tvvar-s i:nth-of-type(3){animation-delay:.4s}
+@keyframes tvvd{0%,100%{opacity:.25}50%{opacity:1}}
+.tvvar-p{font-size:min(1.6vw,2.5vh);color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+
 @media (orientation:portrait){
 body.tv .board{grid-template-columns:1fr 1fr!important;grid-template-rows:auto minmax(0,1fr)!important}
 body.tv .board>.mid{grid-column:1/-1!important;grid-row:1!important;padding:2vmin}
@@ -841,8 +854,8 @@ function renderLive(){
     `<div class="mid"><div class="lbl">${esc(x.lb)}</div><div class="stage">${esc(x.st)}${clas?"":" · "+(halfOf(S.live)===1?"1.er tiempo":"2.º tiempo")}</div>
       <div class="clock num ${r<=0&&!mm.gold&&!(mm.hb&&!clas)?"zero":""}" id="clock">${mm.gold?goldTxt(mm):(!clas&&mm.hb&&!mm.done)?`<span class="gl">FIN DEL<br>1.ER TIEMPO</span>`:r<=0?"TIEMPO":fmt(r)}</div>
       <span class="state ${mm.done?"done":"live"}">${mm.done?"Finalizado":(!clas&&mm.hb)?"Entre tiempos":"En juego"}</span>${mm.done?`<div class="winl">${winnerOf(x)?"Gana "+winnerOf(x):"Empate"}</div>`:""}${protect(x)&&!clas?`<span class="safe">Sin derribo · protección ESP</span>`:""}${mm.gold&&!mm.done?`<span class="safe">BQ Gold · gana el primer punto en el torso</span>`:""}
-      ${(()=>{const vo=varOpen(x.id);return vo&&!mm.done?`<div class="varbox"><b>TARJETA AZUL · ${x.a&&(vo.s?x.b:x.a)} · VAR EN REVISIÓN</b>${TV?"":`<button class="btn ghost" data-var="mantiene">VAR: se mantiene la decisión</button><button class="btn ghost" data-var="anula">VAR: no es punto, anular el del rival</button>`}</div>`:"";})()}<div class="row ctrl">${TV?"":""}${(!clas&&mm.hb&&!mm.done)?`<button class="btn" data-t="half2">Iniciar 2.º tiempo</button>`:`<button class="btn" data-t="toggle" ${mm.done?"disabled":""}>${S.timer.run?"Pausar":"Iniciar"}</button>`}<button class="btn ghost" data-t="reset">Reiniciar reloj</button>${!mm.done&&!(!clas&&mm.hb)&&!mm.gold?`<button class="btn ghost" data-t="add" data-s="5">+5 s</button><button class="btn ghost" data-t="add" data-s="10">+10 s</button>`:""}${!S.timer.run&&!mm.done&&IOS?`<button class="btn ghost" data-ios="combat">Iniciar + temporizador iPhone</button>`:""}</div></div>`+
-    side(x.b,1,sb,sb>sa));
+      ${(()=>{const vo=varOpen(x.id);return vo&&!mm.done&&!TV?`<div class="varbox"><b>TARJETA AZUL · ${x.a&&(vo.s?x.b:x.a)} · VAR EN REVISIÓN</b>${TV?"":`<button class="btn ghost" data-var="mantiene">VAR: se mantiene la decisión</button><button class="btn ghost" data-var="anula">VAR: no es punto, anular el del rival</button>`}</div>`:"";})()}<div class="row ctrl">${TV?"":""}${(!clas&&mm.hb&&!mm.done)?`<button class="btn" data-t="half2">Iniciar 2.º tiempo</button>`:`<button class="btn" data-t="toggle" ${mm.done?"disabled":""}>${S.timer.run?"Pausar":"Iniciar"}</button>`}<button class="btn ghost" data-t="reset">Reiniciar reloj</button>${!mm.done&&!(!clas&&mm.hb)&&!mm.gold?`<button class="btn ghost" data-t="add" data-s="5">+5 s</button><button class="btn ghost" data-t="add" data-s="10">+10 s</button>`:""}${!S.timer.run&&!mm.done&&IOS?`<button class="btn ghost" data-ios="combat">Iniciar + temporizador iPhone</button>`:""}</div></div>`+
+    side(x.b,1,sb,sb>sa)+(()=>{const vo=varOpen(x.id);if(!TV||!vo||mm.done)return "";const k=vo.s?x.b:x.a;return `<div class="tvvar"><div class="tvvar-card"><span>VAR</span></div><div class="tvvar-t">TARJETA AZUL</div><div class="tvvar-who"><div class="tvvar-f">${FLAGS[k]}</div><b>${k}</b></div><div class="tvvar-s">Revisión del VAR en curso<i></i><i></i><i></i></div><div class="tvvar-p">Reloj en pausa</div></div>`;})());
   $("matchBtns").innerHTML=mm.done
     ?`<button class="btn ghost" data-do="reopen">Reabrir combate</button>`
     :`<button class="btn ghost" data-do="undo" ${mm.ev.length?"":"disabled"}>Deshacer última acción</button><button class="btn pink" data-do="finish">Finalizar combate</button>`;
