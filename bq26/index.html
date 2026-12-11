@@ -589,7 +589,7 @@ async function syncClock(){try{const u=location.href.split("#")[0];let prev=null
 function tnow(t){if(t&&t.sv)return now();return Date.now()-(t&&t.by&&t.by!==DEV?(SKEW[t.by]||0):0);}
 function runSec(t){return t.run?Math.max(0,(tnow(t)-t.start)/1000):0;}
 function elapsed(){const t=S.timer;return t.acc+runSec(t);}
-function curDur(){return S.live&&!isClas(S.live)?(S.durE||300):(S.durC||180);}
+function curDur(){return (S.live&&!isClas(S.live)?(S.durE||300):(S.durC||180))+((S.timer&&S.timer.extra)||0);}
 function remaining(){const d=curDur();return Math.min(d,Math.max(0,d-elapsed()));}
 function goldEl(mm){return Math.max(0,elapsed()-(mm.goldAt==null?curDur():mm.goldAt));}
 function goldTxt(mm){return `<span class="gl">BQ GOLD</span><span id="gct">${fmt(goldEl(mm))}</span>`;}
@@ -787,7 +787,7 @@ function renderLive(){
     `<div class="mid"><div class="lbl">${esc(x.lb)}</div><div class="stage">${esc(x.st)}${clas?"":" · "+(halfOf(S.live)===1?"1.er tiempo":"2.º tiempo")}</div>
       <div class="clock num ${r<=0&&!mm.gold&&!(mm.hb&&!clas)?"zero":""}" id="clock">${mm.gold?goldTxt(mm):(!clas&&mm.hb&&!mm.done)?`<span class="gl">FIN DEL<br>1.ER TIEMPO</span>`:r<=0?"TIEMPO":fmt(r)}</div>
       <span class="state ${mm.done?"done":"live"}">${mm.done?"Finalizado":(!clas&&mm.hb)?"Entre tiempos":"En juego"}</span>${mm.done?`<div class="winl">${winnerOf(x)?"Gana "+winnerOf(x):"Empate"}</div>`:""}${protect(x)&&!clas?`<span class="safe">Sin derribo · protección ESP</span>`:""}${mm.gold&&!mm.done?`<span class="safe">BQ Gold · gana el primer punto en el torso</span>`:""}
-      <div class="row ctrl">${(!clas&&mm.hb&&!mm.done)?`<button class="btn" data-t="half2">Iniciar 2.º tiempo</button>`:`<button class="btn" data-t="toggle" ${mm.done?"disabled":""}>${S.timer.run?"Pausar":"Iniciar"}</button>`}<button class="btn ghost" data-t="reset">Reiniciar reloj</button>${!S.timer.run&&!mm.done&&IOS?`<button class="btn ghost" data-ios="combat">Iniciar + temporizador iPhone</button>`:""}</div></div>`+
+      <div class="row ctrl">${(!clas&&mm.hb&&!mm.done)?`<button class="btn" data-t="half2">Iniciar 2.º tiempo</button>`:`<button class="btn" data-t="toggle" ${mm.done?"disabled":""}>${S.timer.run?"Pausar":"Iniciar"}</button>`}<button class="btn ghost" data-t="reset">Reiniciar reloj</button>${!mm.done&&!(!clas&&mm.hb)&&!mm.gold?`<button class="btn ghost" data-t="add" data-s="5">+5 s</button><button class="btn ghost" data-t="add" data-s="10">+10 s</button>`:""}${!S.timer.run&&!mm.done&&IOS?`<button class="btn ghost" data-ios="combat">Iniciar + temporizador iPhone</button>`:""}</div></div>`+
     side(x.b,1,sb,sb>sa));
   $("matchBtns").innerHTML=mm.done
     ?`<button class="btn ghost" data-do="reopen">Reabrir combate</button>`
@@ -915,11 +915,12 @@ document.addEventListener("click",ev=>{
   if(b.dataset.act){const id=S.live,sd=+b.dataset.side,k=b.dataset.act;commit(()=>{const mm=m(id);mm.ev.push({s:sd,k,t:Math.round(elapsed())});if(mm.gold&&k==="torso"&&!mm.done){mm.done=true;S.timer.acc=elapsed();S.timer.run=false;const x=find(id);flash("BQ Gold: punto de "+(sd?x.b:x.a)+". Combate terminado.");}});return;}
   if(b.dataset.t==="toggle"){commit(()=>{const t=S.timer;if(t.run){t.acc=elapsed();t.run=false;}else{t.start=now();t.sv=OFFOK;t.by=DEV;t.run=true;}});return;}
   if(b.dataset.t==="half2"){commit(()=>{const mm=m(S.live);mm.half=2;mm.hb=false;S.timer={run:false,start:0,acc:0};});return;}
+  if(b.dataset.t==="add"){const n=+b.dataset.s;commit(()=>{S.timer.extra=(S.timer.extra||0)+n;});flash(`+${n} s de descuento`);return;}
   if(b.dataset.t==="reset"){commit(()=>{const mm=S.live&&S.matches[S.live];if(mm)mm.hb=false;S.timer={run:false,start:0,acc:0};});return;}
   if(b.dataset.do==="undo"){commit(()=>m(S.live).ev.pop());return;}
   if(b.dataset.do==="finish"){const id=S.live;if(!isClas(id)&&score(id,0)===score(id,1)){if(m(id).gold)flash("BQ Gold: sigue hasta el primer punto en el torso.");else goldAsk(id);return;}
     commit(()=>{m(id).done=true;S.timer.acc=elapsed();S.timer.run=false;});return;}
-  if(b.dataset.do==="reopen"){commit(()=>{m(S.live).done=false;});return;}
+  if(b.dataset.do==="reopen"){commit(()=>{const mm=m(S.live);mm.done=false;mm.ev=mm.ev.filter(e=>e.k!=="rinde"&&e.k!=="roja");});return;}
   if(b.dataset.o){commit(()=>{S.order=b.dataset.o;});return;}
   if(b.dataset.prot){commit(()=>{S.protESP=b.dataset.prot==="1";});return;}
   if(b.dataset.tvr){goRonda(b.dataset.tvr);return;}
