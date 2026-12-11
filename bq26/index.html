@@ -1064,10 +1064,12 @@ function vivoHTML(){const x=find(S.live);if(!x||!x.a)return "";const mm=m(x.id),
   ${pausa?`<div class="vban"><span class="vcd" style="background:#fff"></span>TARJETA AZUL · ${esc(who)} · VAR EN REVISIÓN</div>`:(mm.done?`<div class="vban win">${w?"GANA "+esc(w):"EMPATE"}</div>`:"")}
   <div class="lv-vrow">${card(x.a,0,sa,sa>sb,false)}<div class="vmid vg"><img alt="BQ26" src="${VMARK}"></div>${card(x.b,1,sb,sb>sa,true)}</div>
   <div class="vspon">PATROCINADO POR BQ26 · WATER BAR · SHOW BQ AWARDS</div>`;}
+let vBlack=0,vCv=null,vBadAt=0;
+function vivoBright(){const v=$("vivoVid");if(!v||!v.videoWidth)return 255;try{vCv=vCv||document.createElement("canvas");vCv.width=32;vCv.height=18;const c=vCv.getContext("2d",{willReadFrequently:true});c.drawImage(v,0,0,32,18);const d=c.getImageData(0,0,32,18).data;let t=0;for(let i=0;i<d.length;i+=4)t+=d[i]+d[i+1]+d[i+2];return t/(d.length/4*3);}catch(e){return 255;}}
 function renderVivo(){const on=vivoOn();document.body.classList.toggle("vivo",on);const ui=$("vivoUI");if(!ui)return;
   if(!on){ui.innerHTML="";return;}
   const h=vivoHTML();if(ui.__h!==h){ui.__h=h;ui.innerHTML=h;}
-  const v=$("vivoVid"),live=v&&v.srcObject&&v.videoWidth>0;$("vivoMsg").textContent=live?"":(CAM.on?"CONECTANDO CON LA CÁMARA… "+(tvPC?tvPC.connectionState:"sin oferta"):"NINGÚN CELU ESTÁ DE CÁMARA · ACTIVALO EN AJUSTES DEL CELU QUE GRABA");}
+  const v=$("vivoVid"),live=v&&v.srcObject&&v.videoWidth>0;$("vivoMsg").textContent=live?(vBlack>=2?"LA CÁMARA ENVÍA IMAGEN NEGRA · tapá/destapá el lente y dejá el celu con la pantalla prendida":""):(CAM.on?"CONECTANDO CON LA CÁMARA… "+(tvPC?tvPC.connectionState:"sin oferta"):"NINGÚN CELU ESTÁ DE CÁMARA · ACTIVALO EN AJUSTES DEL CELU QUE GRABA")+" · v5";}
 setInterval(()=>{if(!vivoOn())return;const x=find(S.live);if(!x)return;const el=$("vvClock");if(el&&S.timer.run)el.textContent=vivoClock(x,m(x.id));},250);
 /* cámara (celu que graba) */
 function camTxt(){return camStream?"Este celu está transmitiendo"+(camSt?" · "+camSt:" · esperando a la TV")+". Dejalo apoyado, con la pantalla prendida y enchufado.":(CAM.on?"Hay una cámara activa en otro celu.":"Ningún celu está de cámara. Abrí esta página en el celu que va a grabar y tocá el botón.");}
@@ -1079,6 +1081,8 @@ async function camStart(){
   camHandled=0;camPut({on:true,by:DEV,answer:null});}
 function camStop(){if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;if(camPC){try{camPC.close();}catch(e){}camPC=null;}try{if(camWake)camWake.release();}catch(e){}camWake=null;
   const pv=$("camPrev");if(pv){pv.srcObject=null;pv.style.display="none";}camPut({on:false,offer:null,answer:null});renderSettings();}
+document.addEventListener("visibilitychange",async()=>{if(document.visibilityState!=="visible"||!camStream)return;const t=camStream.getVideoTracks()[0];if(t&&t.readyState==="live"&&!t.muted){try{if(!camWake&&navigator.wakeLock)camWake=await navigator.wakeLock.request("screen");}catch(e){}return;}
+  try{camStream.getTracks().forEach(x=>x.stop());camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}},audio:false});const pv=$("camPrev");if(pv)pv.srcObject=camStream;camHandled=0;camPut({answer:null});renderSettings();}catch(e){camSt="No se pudo reabrir la cámara";renderSettings();}});
 async function camAnswer(off){camHandled=off.id;try{if(camPC){try{camPC.close();}catch(e){}}
   const pc=camPC=new RTCPeerConnection(RTC_CFG);pc.onconnectionstatechange=()=>{camSt=pc.connectionState==="connected"?"Conectado a la TV ✔":pc.connectionState==="failed"?"No se pudo conectar con la TV (red). Reintentá.":"Conectando con la TV…";renderSettings();};camStream.getTracks().forEach(t=>pc.addTrack(t,camStream));
   await pc.setRemoteDescription({type:"offer",sdp:off.sdp});const an=await pc.createAnswer();await pc.setLocalDescription(an);await waitIce(pc);
@@ -1097,7 +1101,8 @@ async function vivoSync(){
 setInterval(()=>{if(!(document.body.classList.contains("tv")&&S.tvVivo===true&&CAM.on))return;
   const ok=tvPC&&(tvPC.connectionState==="connected"||tvPC.iceConnectionState==="connected"||tvPC.iceConnectionState==="completed");
   if(!ok&&!tvBusy&&Date.now()-tvOfferAt>15000)tvOffer();
-  const v=$("vivoVid");if(v&&v.srcObject&&v.paused)v.play().catch(()=>{});renderVivo();},3000);
+  const v=$("vivoVid");if(v&&v.srcObject&&v.paused)v.play().catch(()=>{});
+  if(v&&v.videoWidth>0){if(vivoBright()<3){vBlack++;if(vBlack>=3&&Date.now()-tvOfferAt>12000&&!tvBusy){vBlack=2;tvOffer();}}else vBlack=0;}else vBlack=0;renderVivo();},3000);
 
 connect();syncClock();setInterval(syncClock,10*60e3);
 </script>
