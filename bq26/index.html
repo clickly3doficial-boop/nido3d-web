@@ -638,7 +638,7 @@ function fmt(s){s=Math.ceil(s);return Math.floor(s/60)+":"+String(s%60).padStart
 /* ---------- persistencia ---------- */
 function commit(fn){if(!ready&&mode==="connecting"){flash("Esperando conexión…");return;}
   fn();S.rev=(S.rev||0)+1;S.at=Date.now();S.by=DEV;save();render();}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+function save(){if(CAM.ts)S.cam=CAM;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
   if(mode!=="online"||!ref)return;if(writing){pending=true;return;}writing=true;
   ref.set(JSON.parse(JSON.stringify(S))).catch(()=>{setSync("local","Sin conexión: guardado en este dispositivo");mode="local";})
     .finally(()=>{writing=false;if(pending){pending=false;save();}});}
@@ -656,7 +656,7 @@ async function connect(){
     if(snap.metadata&&snap.metadata.fromCache&&!ready)return;
     clearTimeout(timer);
     const first=!ready;ready=true;mode="online";setSync("online","En línea · sincronizado");
-    if(snap.exists){const r=snap.data();if(r&&!first&&r.by&&r.by!==DEV&&r.at&&(r.rev||0)>(S.rev||0)){SKEW[r.by]=Date.now()-r.at;try{localStorage.setItem("bq26-skew",JSON.stringify(SKEW));}catch(e){}}
+    if(snap.exists){const r=snap.data();if(r&&r.cam)camTake(r.cam);if(r&&!first&&r.by&&r.by!==DEV&&r.at&&(r.rev||0)>(S.rev||0)){SKEW[r.by]=Date.now()-r.at;try{localStorage.setItem("bq26-skew",JSON.stringify(SKEW));}catch(e){}}
     if(r&&first&&(S.rev||0)>(r.rev||0)){save();}
     else if(r&&(first||(r.rev||0)>=(S.rev||0))){S=migrate(JSON.parse(JSON.stringify(r)));try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}}
     else if(first&&(S.rev||0)>0){save();}
@@ -1045,9 +1045,13 @@ const RTC_CFG={iceCandidatePoolSize:2,iceServers:[{urls:["stun:stun.l.google.com
  {urls:["turn:openrelay.metered.ca:80","turn:openrelay.metered.ca:443","turn:openrelay.metered.ca:443?transport=tcp","turns:openrelay.metered.ca:443?transport=tcp"],username:"openrelayproject",credential:"openrelayproject"}]};
 /* señalización en un doc aparte (no se pisa con los puntos) */
 try{CAM=JSON.parse(localStorage.getItem("bq26-cam")||"{}")||{};}catch(e){}
-function camPut(p){CAM=Object.assign({},CAM,p);if(camRef){camRef.set(p,{merge:true}).catch(()=>{});}else{try{localStorage.setItem("bq26-cam",JSON.stringify(CAM));}catch(e){}}}
-function camAttach(d){camRef=d.doc(d.__fb?"bq26/cam":"torneo/cam");camRef.onSnapshot(sn=>{CAM=sn.exists?sn.data():{};vivoSync();renderVivo();renderSettings();});}
-window.addEventListener("storage",e=>{if(e.key==="bq26-cam"&&!camRef){try{CAM=JSON.parse(e.newValue||"{}")||{};}catch(x){CAM={};}vivoSync();renderVivo();renderSettings();}});
+function camTake(r){if(r&&(r.ts||0)>(CAM.ts||0)){CAM=r;vivoSync();renderVivo();renderSettings();}}
+function camPut(p){CAM=Object.assign({},CAM,p,{ts:Date.now()});const c=JSON.parse(JSON.stringify(CAM));
+  if(camRef){camRef.set(c).catch(()=>{});}
+  if(ref&&mode==="online"){ref.update({cam:c}).catch(()=>{});}
+  try{localStorage.setItem("bq26-cam",JSON.stringify(CAM));}catch(e){}}
+function camAttach(d){camRef=d.doc(d.__fb?"bq26/cam":"torneo/cam");camRef.onSnapshot(sn=>{if(sn.exists)camTake(sn.data());},()=>{camRef=null;});}
+window.addEventListener("storage",e=>{if(e.key==="bq26-cam"&&!ref){try{camTake(JSON.parse(e.newValue||"{}"));}catch(x){}}});
 function vivoOn(){return document.body.classList.contains("tv")&&S.tvVivo===true&&tvStage()==="combat"&&!!S.live&&!!(CAM.on);}
 function waitIce(pc){return new Promise(ok=>{if(pc.iceGatheringState==="complete")return ok();const f=()=>{if(pc.iceGatheringState==="complete"){pc.removeEventListener("icegatheringstatechange",f);ok();}};pc.addEventListener("icegatheringstatechange",f);setTimeout(ok,6000);});}
 function vivoStatus(x,mm){const clas=isClas(x.id);if(mm.done)return["Finalizado","#a1a1a6"];if(S.timer.run)return["En juego","#30d158"];if(!clas&&mm.hb)return["Entretiempo","#ffd60a"];return["En pausa","#ffd60a"];}
