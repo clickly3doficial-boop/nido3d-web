@@ -385,6 +385,15 @@ body.tv .msg{flex:0 0 auto;margin:0;font-size:min(1.4vw,2.2vh)}
 body.tv .msg:empty{display:none}
 .winl{font-size:20px;font-weight:700;letter-spacing:-.01em;background:linear-gradient(180deg,#ffe9a8,#e0a526);-webkit-background-clip:text;background-clip:text;color:transparent}body.tv .winl{font-size:min(2.6vw,4vh)}
 body.tv #v-tabla.on,body.tv #v-llaves.on{flex:1;min-height:0;overflow:auto;padding:1vmin 2vmin}body.tv #v-tabla table{font-size:min(2vw,3.2vh)}body.tv #v-tabla th,body.tv #v-tabla td{padding:1.2vh 1.4vw}body.tv #v-tabla td.pos,body.tv #v-tabla td.pts{font-size:min(2.6vw,4vh)}body.tv #v-tabla .mini{width:min(4vw,6vh);height:min(3vw,4.5vh)}body.tv #v-tabla .card h3,body.tv #v-llaves h4{font-size:min(2.4vw,3.6vh)}
+.tvwater{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:3vmin;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4vmin;text-align:center;color:#0a4fd6;background:radial-gradient(90% 70% at 50% 0%,#f2fbff 0%,#cfeeff 45%,#9fd8ff 100%);box-shadow:inset 0 0 0 .3vmin rgba(255,255,255,.8),0 0 6vmin rgba(120,200,255,.35)}
+.tvwater h1{margin:0;font-size:min(13vw,19vh);line-height:.92;letter-spacing:-.04em;font-weight:800;color:#0a4fd6;text-shadow:0 .5vmin 0 rgba(255,255,255,.65)}
+.tvwater .wk{font-size:min(2.4vw,3.6vh);letter-spacing:.2em;font-weight:700;color:#2f7df0}
+.tvwater .ws{font-size:min(2.8vw,4vh);font-weight:600;color:#1a62e6;max-width:80vw}
+.tvwater .wrow{display:flex;gap:2.4vmin;justify-content:center;flex-wrap:wrap}
+.tvwater .wp{background:rgba(255,255,255,.7);border-radius:2vmin;padding:1.2vmin 2.4vmin;display:flex;align-items:center;gap:1.2vmin;font-weight:800;font-size:min(3vw,4.4vh);color:#0a4fd6}
+.tvwater .wp .f{width:min(5vw,7vh);height:auto}
+.tvwater .wd{position:absolute;color:#fff;opacity:.75;pointer-events:none}
+.tvwater .wd svg{width:100%;height:100%;display:block}
 #v-tv{display:none}body.tv #v-tv.on{display:flex;flex-direction:column;flex:1;min-height:0;gap:2vmin;padding:1vmin 2vmin 2vmin;animation:in .45s ease}
 .rnav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px}.rnav .rnavt{flex:1;min-width:160px;text-align:center;font-size:14px;color:var(--mute)}.rnav .rnavt b{color:var(--ink)}
 .tvw{flex:1;min-height:0;display:flex;flex-direction:column;gap:2.2vmin}.tvw-g{flex:1;min-height:0;display:grid;grid-template-columns:1fr auto 1fr;gap:2vmin}
@@ -676,8 +685,12 @@ function goRonda(a){const sh=shownR()||RONDAS[RONDAS.length-1].id;let i=RONDAS.f
 function renderRnav(){const el=$("rnav");if(!el)return;const sh=shownR()||RONDAS[RONDAS.length-1].id,i=RONDAS.findIndex(x=>x.id===sh),d=RONDAS[i],man=!!S.tvR,hold=!man&&holdR()===sh;
   const st=hold?" · terminada, la TV espera a que la pases":man?" (elegida)":" (automático)";
   el.innerHTML=`<button class="btn ghost" data-tvr="prev" ${i<=0?"disabled":""}>◀ Ronda anterior</button><span class="rnavt">La TV muestra: <b>Ronda ${i+1} · ${esc(d.n)}</b>${st}</span><button class="btn ${hold?"":"ghost"}" data-tvr="next" ${i>=RONDAS.length-1&&!hold&&!man?"disabled":""}>${hold&&i>=RONDAS.length-1?"Pasar a la tabla ▶":"Ronda siguiente ▶"}</button>${man?`<button class="btn ghost" data-tvr="auto">Automático</button>`:""}`;}
+function waterTV(d,idx){const pts=rondaPts(d);
+  const ds=[[6,8,5],[88,12,7],[14,62,6],[80,58,4],[48,84,5],[24,40,3],[74,44,3]].map(x=>`<div class="wd" style="left:${x[0]}%;top:${x[1]}%;width:${x[2]}vmin;height:${x[2]*1.33}vmin"><svg viewBox="0 0 24 32"><path d="M12 1C12 1 2 14 2 21a10 10 0 0020 0C22 14 12 1 12 1z" fill="currentColor"/></svg></div>`).join("");
+  return `<div class="tvwater">${ds}<div class="wk">TERMINÓ LA RONDA ${idx+1} DE ${RONDAS.length}</div><h1>WATER BAR<br>TIME</h1><div class="ws">${esc(d.n)}</div><div class="wrow">${TEAMS.map(k=>`<div class="wp">${flag(k,"f")}<b>${k}</b><span>+${pts[k]}</span></div>`).join("")}</div></div>`;}
 function renderTV(){const el=$("v-tv");if(!el)return;const cr=shownR();if(!cr){el.innerHTML="";return;}
   const idx=RONDAS.findIndex(x=>x.id===cr),d=RONDAS[idx],r=(S.rondas||{})[d.id]||{},pts=rondaPts(d);
+  if(!S.tvR&&holdR()===cr&&rondaDone(d)){el.innerHTML=waterTV(d,idx);return;}
   const head=`<div class="tvr-h"><div class="tvr-n">RONDA ${idx+1} DE ${RONDAS.length}${rondaDone(d)?" · TERMINADA":""}</div><h2>${esc(d.n)}</h2><p>${esc(d.pts)}</p></div>`;
   let body="";
   if(d.kind==="votes"){
