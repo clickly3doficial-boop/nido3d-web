@@ -77,7 +77,7 @@ body.tv .top,body.tv .ctrl{display:none!important}
 body.tv.vivo #vivoTV{display:block;position:fixed;inset:0;z-index:35;background:#000;overflow:hidden;container-type:size;--u:calc(100cqw/1280);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Inter,Arial,sans-serif;letter-spacing:-.022em}
 body.tv.vivo #v-vivo{visibility:hidden}
 #vivoVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
-#vivoMsg{position:absolute;left:0;right:0;top:44%;text-align:center;font-size:calc(22*var(--u));font-weight:600;letter-spacing:.18em;color:rgba(255,255,255,.4)}
+#vivoMsg{white-space:pre-line;line-height:1.6;position:absolute;left:0;right:0;top:44%;text-align:center;font-size:calc(22*var(--u));font-weight:600;letter-spacing:.18em;color:rgba(255,255,255,.4)}
 #vivoUI{position:absolute;inset:0;pointer-events:none}
 .vscrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.5) 0,rgba(0,0,0,.12) 24%,rgba(0,0,0,.1) 52%,rgba(0,0,0,.82) 100%)}
 .vg{background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.05),0 10px 40px rgba(0,0,0,.5)}
@@ -1069,7 +1069,7 @@ function vivoBright(){const v=$("vivoVid");if(!v||!v.videoWidth)return 255;try{v
 function renderVivo(){const on=vivoOn();document.body.classList.toggle("vivo",on);const ui=$("vivoUI");if(!ui)return;
   if(!on){ui.innerHTML="";return;}
   const h=vivoHTML();if(ui.__h!==h){ui.__h=h;ui.innerHTML=h;}
-  const v=$("vivoVid"),live=v&&v.srcObject&&v.videoWidth>0;$("vivoMsg").textContent=live?(vBlack>=2?"LA CÁMARA ENVÍA IMAGEN NEGRA · tapá/destapá el lente y dejá el celu con la pantalla prendida":""):(CAM.on?"CONECTANDO CON LA CÁMARA… "+(tvPC?tvPC.connectionState:"sin oferta"):"NINGÚN CELU ESTÁ DE CÁMARA · ACTIVALO EN AJUSTES DEL CELU QUE GRABA")+" · v5";}
+  const v=$("vivoVid"),live=v&&v.srcObject&&v.videoWidth>0;$("vivoMsg").textContent=live?(vBlack>=2?"LA CÁMARA ENVÍA IMAGEN NEGRA · tapá/destapá el lente y dejá el celu con la pantalla prendida":""):(CAM.on?"CONECTANDO CON LA CÁMARA… "+(tvPC?tvPC.connectionState+"/"+tvPC.iceConnectionState:"sin oferta")+"\nTV: "+sdpInfo(CAM.offer)+"\nCEL: "+sdpInfo(CAM.answer):"NINGÚN CELU ESTÁ DE CÁMARA · ACTIVALO EN AJUSTES DEL CELU QUE GRABA")+" · v6";}
 setInterval(()=>{if(!vivoOn())return;const x=find(S.live);if(!x)return;const el=$("vvClock");if(el&&S.timer.run)el.textContent=vivoClock(x,m(x.id));},250);
 /* cámara (celu que graba) */
 function camTxt(){return camStream?"Este celu está transmitiendo"+(camSt?" · "+camSt:" · esperando a la TV")+". Dejalo apoyado, con la pantalla prendida y enchufado.":(CAM.on?"Hay una cámara activa en otro celu.":"Ningún celu está de cámara. Abrí esta página en el celu que va a grabar y tocá el botón.");}
@@ -1088,7 +1088,11 @@ async function camAnswer(off){camHandled=off.id;try{if(camPC){try{camPC.close();
   await pc.setRemoteDescription({type:"offer",sdp:off.sdp});const an=await pc.createAnswer();await pc.setLocalDescription(an);await waitIce(pc);
   camPut({answer:{id:off.id,sdp:pc.localDescription.sdp}});}catch(e){camHandled=0;camSt="Error: "+(e.message||e);renderSettings();}}
 /* TV (la que muestra) */
-async function tvOffer(){if(tvBusy)return;tvBusy=true;tvOfferAt=Date.now();try{if(tvPC){try{tvPC.close();}catch(e){}}
+let tvUnmask=false;
+function sdpInfo(x){if(!x||!x.sdp)return"–";const t=k=>(x.sdp.match(new RegExp("typ "+k+"\\b","g"))||[]).length;return "host "+t("host")+(/\.local /.test(x.sdp)?"(mDNS)":"")+" · srflx "+t("srflx")+" · relay "+t("relay");}
+async function tvOffer(){if(tvBusy)return;tvBusy=true;tvOfferAt=Date.now();
+  if(!tvUnmask){tvUnmask=true;try{const g=await navigator.mediaDevices.getUserMedia({audio:true});g.getTracks().forEach(t=>t.stop());}catch(e){try{const g=await navigator.mediaDevices.getUserMedia({video:true});g.getTracks().forEach(t=>t.stop());}catch(e2){}}}
+  try{if(tvPC){try{tvPC.close();}catch(e){}}
   const pc=tvPC=new RTCPeerConnection(RTC_CFG);pc.addTransceiver("video",{direction:"recvonly"});
   pc.ontrack=ev=>{const v=$("vivoVid");if(v){v.srcObject=ev.streams[0]||new MediaStream([ev.track]);v.muted=true;v.play().catch(()=>{});}};
   const o=await pc.createOffer();await pc.setLocalDescription(o);await waitIce(pc);
