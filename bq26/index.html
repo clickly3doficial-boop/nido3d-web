@@ -717,8 +717,8 @@ function renderLive(){
   const r=remaining();
   setBoard(side(x.a,0,sa,sa>sb)+
     `<div class="mid"><div class="lbl">${esc(x.lb)}</div><div class="stage">${esc(x.st)}${clas?"":" · "+(halfOf(S.live)===1?"1.er tiempo":"2.º tiempo")}</div>
-      <div class="clock num ${r<=0&&!mm.gold?"zero":""}" id="clock">${mm.gold?goldTxt(mm):r<=0?"TIEMPO":fmt(r)}</div>
-      <span class="state ${mm.done?"done":"live"}">${mm.done?"Finalizado":"En juego"}</span>${mm.done?`<div class="winl">${winnerOf(x)?"Gana "+winnerOf(x):"Empate"}</div>`:""}${protect(x)&&!clas?`<span class="safe">Sin derribo · protección ESP</span>`:""}${mm.gold&&!mm.done?`<span class="safe">BQ Gold · gana el primer punto en el torso</span>`:""}
+      <div class="clock num ${r<=0&&!mm.gold&&!(mm.hb&&!clas)?"zero":""}" id="clock">${mm.gold?goldTxt(mm):(!clas&&mm.hb&&!mm.done)?`<span class="gl">FIN DEL<br>1.ER TIEMPO</span>`:r<=0?"TIEMPO":fmt(r)}</div>
+      <span class="state ${mm.done?"done":"live"}">${mm.done?"Finalizado":(!clas&&mm.hb)?"Entre tiempos":"En juego"}</span>${mm.done?`<div class="winl">${winnerOf(x)?"Gana "+winnerOf(x):"Empate"}</div>`:""}${protect(x)&&!clas?`<span class="safe">Sin derribo · protección ESP</span>`:""}${mm.gold&&!mm.done?`<span class="safe">BQ Gold · gana el primer punto en el torso</span>`:""}
       <div class="row ctrl">${(!clas&&mm.hb&&!mm.done)?`<button class="btn" data-t="half2">Iniciar 2.º tiempo</button>`:`<button class="btn" data-t="toggle" ${mm.done?"disabled":""}>${S.timer.run?"Pausar":"Iniciar"}</button>`}<button class="btn ghost" data-t="reset">Reiniciar reloj</button>${!S.timer.run&&!mm.done&&IOS?`<button class="btn ghost" data-ios="combat">Iniciar + temporizador iPhone</button>`:""}</div></div>`+
     side(x.b,1,sb,sb>sa));
   $("matchBtns").innerHTML=mm.done
