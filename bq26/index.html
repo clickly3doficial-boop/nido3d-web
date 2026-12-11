@@ -77,6 +77,7 @@ body.tv .top,body.tv .ctrl{display:none!important}
 body.tv.vivo #vivoTV{display:block;position:fixed;inset:0;z-index:35;background:#000;overflow:hidden;container-type:size;--u:calc(100cqw/1280);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Inter,Arial,sans-serif;letter-spacing:-.022em}
 body.tv.vivo #v-vivo{visibility:hidden}
 #vivoVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#vivoImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
 #vivoMsg{white-space:pre-line;line-height:1.6;position:absolute;left:0;right:0;top:44%;text-align:center;font-size:calc(22*var(--u));font-weight:600;letter-spacing:.18em;color:rgba(255,255,255,.4)}
 #vivoUI{position:absolute;inset:0;pointer-events:none}
 .vscrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.5) 0,rgba(0,0,0,.12) 24%,rgba(0,0,0,.1) 52%,rgba(0,0,0,.82) 100%)}
@@ -1050,8 +1051,9 @@ function camPut(p){CAM=Object.assign({},CAM,p,{ts:Date.now()});const c=JSON.pars
   if(camRef){camRef.set(c).catch(()=>{});}
   if(ref&&mode==="online"){ref.update({cam:c}).catch(()=>{});}
   try{localStorage.setItem("bq26-cam",JSON.stringify(CAM));}catch(e){}}
-function camAttach(d){camRef=d.doc(d.__fb?"bq26/cam":"torneo/cam");camRef.onSnapshot(sn=>{if(sn.exists)camTake(sn.data());},()=>{camRef=null;});}
-window.addEventListener("storage",e=>{if(e.key==="bq26-cam"&&!ref){try{camTake(JSON.parse(e.newValue||"{}"));}catch(x){}}});
+let frameRef=null,frameErr="",frameImgTs=0;
+function camAttach(d){frameRef=d.doc(d.__fb?"bq26/frame":"torneo/frame");frameRef.onSnapshot(sn=>{if(!sn.exists)return;const f=sn.data();const im=$("vivoImg");if(im&&f&&f.d&&f.ts>frameImgTs){frameImgTs=f.ts;im.src=f.d;im.dataset.t=Date.now();renderVivo();}},e=>{frameErr="frame:"+(e&&e.code||"error");});camRef=d.doc(d.__fb?"bq26/cam":"torneo/cam");camRef.onSnapshot(sn=>{if(sn.exists)camTake(sn.data());},()=>{camRef=null;});}
+window.addEventListener("storage",e=>{if(e.key==="bq26-frame"&&!frameRef){try{const f=JSON.parse(e.newValue);const im=$("vivoImg");if(im&&f.ts>frameImgTs){frameImgTs=f.ts;im.src=f.d;im.dataset.t=Date.now();renderVivo();}}catch(x){}}if(e.key==="bq26-cam"&&!ref){try{camTake(JSON.parse(e.newValue||"{}"));}catch(x){}}});
 function vivoOn(){return document.body.classList.contains("tv")&&S.tvVivo===true&&tvStage()==="combat"&&!!S.live;}
 function waitIce(pc){return new Promise(ok=>{if(pc.iceGatheringState==="complete")return ok();const f=()=>{if(pc.iceGatheringState==="complete"){pc.removeEventListener("icegatheringstatechange",f);ok();}};pc.addEventListener("icegatheringstatechange",f);setTimeout(ok,6000);});}
 function vivoStatus(x,mm){const clas=isClas(x.id);if(mm.done)return["Finalizado","#a1a1a6"];if(S.timer.run)return["En juego","#30d158"];if(!clas&&mm.hb)return["Entretiempo","#ffd60a"];return["En pausa","#ffd60a"];}
@@ -1069,7 +1071,7 @@ function vivoBright(){const v=$("vivoVid");if(!v||!v.videoWidth)return 255;try{v
 function renderVivo(){const on=vivoOn();document.body.classList.toggle("vivo",on);const ui=$("vivoUI");if(!ui)return;
   if(!on){ui.innerHTML="";return;}
   const h=vivoHTML();if(ui.__h!==h){ui.__h=h;ui.innerHTML=h;}
-  const v=$("vivoVid"),live=v&&v.srcObject&&v.videoWidth>0;$("vivoMsg").textContent=live?(vBlack>=2?"LA CÁMARA ENVÍA IMAGEN NEGRA · tapá/destapá el lente y dejá el celu con la pantalla prendida":""):(CAM.on?"CONECTANDO CON LA CÁMARA… "+(tvPC?tvPC.connectionState+"/"+tvPC.iceConnectionState:"sin oferta")+"\nTV: "+sdpInfo(CAM.offer)+"\nCEL: "+sdpInfo(CAM.answer):"NINGÚN CELU ESTÁ DE CÁMARA · ACTIVALO EN AJUSTES DEL CELU QUE GRABA")+" · v6";}
+  const v=$("vivoVid"),live=v&&v.srcObject&&v.videoWidth>0;{const im=$("vivoImg");if(im){const fresh=!live&&im.src&&Date.now()-(+im.dataset.t||0)<6000;im.style.display=fresh?"block":"none";if(fresh)$("vivoMsg").style.opacity=0;else $("vivoMsg").style.opacity=1;}}$("vivoMsg").textContent=live?(vBlack>=2?"LA CÁMARA ENVÍA IMAGEN NEGRA · tapá/destapá el lente y dejá el celu con la pantalla prendida":""):(CAM.on?"CONECTANDO CON LA CÁMARA… "+(tvPC?tvPC.connectionState+"/"+tvPC.iceConnectionState:"sin oferta")+(CAM.fb?"\nRESPALDO POR FOTOGRAMAS ACTIVADO"+(frameErr?" ("+frameErr+")":""):"")+"\nTV: "+sdpInfo(CAM.offer)+"\nCEL: "+sdpInfo(CAM.answer):"NINGÚN CELU ESTÁ DE CÁMARA · ACTIVALO EN AJUSTES DEL CELU QUE GRABA")+" · v7";}
 setInterval(()=>{if(!vivoOn())return;const x=find(S.live);if(!x)return;const el=$("vvClock");if(el&&S.timer.run)el.textContent=vivoClock(x,m(x.id));},250);
 /* cámara (celu que graba) */
 function camTxt(){return camStream?"Este celu está transmitiendo"+(camSt?" · "+camSt:" · esperando a la TV")+". Dejalo apoyado, con la pantalla prendida y enchufado.":(CAM.on?"Hay una cámara activa en otro celu.":"Ningún celu está de cámara. Abrí esta página en el celu que va a grabar y tocá el botón.");}
@@ -1088,10 +1090,13 @@ async function camAnswer(off){camHandled=off.id;try{if(camPC){try{camPC.close();
   await pc.setRemoteDescription({type:"offer",sdp:off.sdp});const an=await pc.createAnswer();await pc.setLocalDescription(an);await waitIce(pc);
   camPut({answer:{id:off.id,sdp:pc.localDescription.sdp}});}catch(e){camHandled=0;camSt="Error: "+(e.message||e);renderSettings();}}
 /* TV (la que muestra) */
+let frCv=null;
+setInterval(()=>{if(!(camStream&&CAM.fb))return;const v=$("camPrev");if(!v||!v.videoWidth)return;if(v.paused)v.play().catch(()=>{});try{frCv=frCv||document.createElement("canvas");frCv.width=640;frCv.height=360;frCv.getContext("2d").drawImage(v,0,0,640,360);
+  const d=frCv.toDataURL("image/jpeg",0.5);if(!frameRef){try{localStorage.setItem("bq26-frame",JSON.stringify({d,ts:Date.now()}));}catch(e){}return;}frameRef.set({d,ts:Date.now()}).then(()=>{camSt="Respaldo: enviando fotogramas";renderSettings();}).catch(e=>{camSt="Respaldo falló: "+(e&&e.code||e);renderSettings();});}catch(e){}},1300);
 let tvUnmask=false;
 function sdpInfo(x){if(!x||!x.sdp)return"–";const t=k=>(x.sdp.match(new RegExp("typ "+k+"\\b","g"))||[]).length;return "host "+t("host")+(/\.local /.test(x.sdp)?"(mDNS)":"")+" · srflx "+t("srflx")+" · relay "+t("relay");}
 async function tvOffer(){if(tvBusy)return;tvBusy=true;tvOfferAt=Date.now();
-  if(!tvUnmask){tvUnmask=true;try{const g=await navigator.mediaDevices.getUserMedia({audio:true});g.getTracks().forEach(t=>t.stop());}catch(e){try{const g=await navigator.mediaDevices.getUserMedia({video:true});g.getTracks().forEach(t=>t.stop());}catch(e2){}}}
+  if(!tvUnmask){tvUnmask=true;try{await Promise.race([navigator.mediaDevices.getUserMedia({audio:true}).then(g=>g.getTracks().forEach(t=>t.stop())).catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);}catch(e){}}
   try{if(tvPC){try{tvPC.close();}catch(e){}}
   const pc=tvPC=new RTCPeerConnection(RTC_CFG);pc.addTransceiver("video",{direction:"recvonly"});
   pc.ontrack=ev=>{const v=$("vivoVid");if(v){v.srcObject=ev.streams[0]||new MediaStream([ev.track]);v.muted=true;v.play().catch(()=>{});}};
@@ -1104,12 +1109,13 @@ async function vivoSync(){
   if(tvPC&&CAM.answer&&CAM.answer.id===tvOfferId&&tvAnswered!==tvOfferId&&tvPC.signalingState==="have-local-offer"){tvAnswered=tvOfferId;try{await tvPC.setRemoteDescription({type:"answer",sdp:CAM.answer.sdp});}catch(e){tvAnswered=0;}}}
 setInterval(()=>{if(!(document.body.classList.contains("tv")&&S.tvVivo===true&&CAM.on))return;
   const ok=tvPC&&(tvPC.connectionState==="connected"||tvPC.iceConnectionState==="connected"||tvPC.iceConnectionState==="completed");
+  if(ok){if(CAM.fb)camPut({fb:false});}else if(!tvBusy&&tvOfferAt&&Date.now()-tvOfferAt>10000&&!CAM.fb)camPut({fb:true});
   if(!ok&&!tvBusy&&Date.now()-tvOfferAt>15000)tvOffer();
   const v=$("vivoVid");if(v&&v.srcObject&&v.paused)v.play().catch(()=>{});
   if(v&&v.videoWidth>0){if(vivoBright()<3){vBlack++;if(vBlack>=3&&Date.now()-tvOfferAt>12000&&!tvBusy){vBlack=2;tvOffer();}}else vBlack=0;}else vBlack=0;renderVivo();},3000);
 
 connect();syncClock();setInterval(syncClock,10*60e3);
 </script>
-<div id="vivoTV"><video id="vivoVid" autoplay muted playsinline></video><div id="vivoMsg"></div><div id="vivoUI"></div></div>
+<div id="vivoTV"><video id="vivoVid" autoplay muted playsinline></video><img id="vivoImg" alt=""><div id="vivoMsg"></div><div id="vivoUI"></div></div>
 <button id="tvExit" class="btn ghost" aria-label="Salir del modo TV">✕</button></body>
 </html>
