@@ -1052,7 +1052,7 @@ function camPut(p){CAM=Object.assign({},CAM,p,{ts:Date.now()});const c=JSON.pars
   try{localStorage.setItem("bq26-cam",JSON.stringify(CAM));}catch(e){}}
 function camAttach(d){camRef=d.doc(d.__fb?"bq26/cam":"torneo/cam");camRef.onSnapshot(sn=>{if(sn.exists)camTake(sn.data());},()=>{camRef=null;});}
 window.addEventListener("storage",e=>{if(e.key==="bq26-cam"&&!ref){try{camTake(JSON.parse(e.newValue||"{}"));}catch(x){}}});
-function vivoOn(){return document.body.classList.contains("tv")&&S.tvVivo===true&&tvStage()==="combat"&&!!S.live&&!!(CAM.on);}
+function vivoOn(){return document.body.classList.contains("tv")&&S.tvVivo===true&&tvStage()==="combat"&&!!S.live;}
 function waitIce(pc){return new Promise(ok=>{if(pc.iceGatheringState==="complete")return ok();const f=()=>{if(pc.iceGatheringState==="complete"){pc.removeEventListener("icegatheringstatechange",f);ok();}};pc.addEventListener("icegatheringstatechange",f);setTimeout(ok,6000);});}
 function vivoStatus(x,mm){const clas=isClas(x.id);if(mm.done)return["Finalizado","#a1a1a6"];if(S.timer.run)return["En juego","#30d158"];if(!clas&&mm.hb)return["Entretiempo","#ffd60a"];return["En pausa","#ffd60a"];}
 function vivoClock(x,mm){if(mm.gold)return fmt(goldEl(mm));const r=remaining();return r<=0?"0:00":fmt(r);}
@@ -1067,7 +1067,7 @@ function vivoHTML(){const x=find(S.live);if(!x||!x.a)return "";const mm=m(x.id),
 function renderVivo(){const on=vivoOn();document.body.classList.toggle("vivo",on);const ui=$("vivoUI");if(!ui)return;
   if(!on){ui.innerHTML="";return;}
   const h=vivoHTML();if(ui.__h!==h){ui.__h=h;ui.innerHTML=h;}
-  const v=$("vivoVid"),live=v&&v.srcObject&&v.videoWidth>0;$("vivoMsg").textContent=live?"":(CAM.on?"CONECTANDO CON LA CÁMARA…":"SIN CÁMARA · ACTIVALA EN AJUSTES DEL CELU DE CÁMARA");}
+  const v=$("vivoVid"),live=v&&v.srcObject&&v.videoWidth>0;$("vivoMsg").textContent=live?"":(CAM.on?"CONECTANDO CON LA CÁMARA… "+(tvPC?tvPC.connectionState:"sin oferta"):"NINGÚN CELU ESTÁ DE CÁMARA · ACTIVALO EN AJUSTES DEL CELU QUE GRABA");}
 setInterval(()=>{if(!vivoOn())return;const x=find(S.live);if(!x)return;const el=$("vvClock");if(el&&S.timer.run)el.textContent=vivoClock(x,m(x.id));},250);
 /* cámara (celu que graba) */
 function camTxt(){return camStream?"Este celu está transmitiendo"+(camSt?" · "+camSt:" · esperando a la TV")+". Dejalo apoyado, con la pantalla prendida y enchufado.":(CAM.on?"Hay una cámara activa en otro celu.":"Ningún celu está de cámara. Abrí esta página en el celu que va a grabar y tocá el botón.");}
