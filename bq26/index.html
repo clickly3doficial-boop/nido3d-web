@@ -467,8 +467,8 @@ const ORDERS={A:[["USA","ESP"],["BRS","EGP"],["USA","BRS"],["ESP","EGP"],["USA",
 const ACTIONS=[{k:"torso",n:"Torso",clas:1,elim:1},{k:"cabeza",n:"Cabeza",clas:0,elim:0,v:1},{k:"bajo",n:"Bajo",clas:0,elim:0,v:1},
                {k:"derribo",n:"Derribo",clas:null,elim:10},{k:"sacar",n:"Sacar",clas:null,elim:10},{k:"pie",n:"1 pie fuera",clas:null,elim:5}];
 const RONDAS=[{id:"R1",n:"Ronda de habilidades",kind:"votes",how:"Cada país muestra su habilidad. Cargá el voto de cada persona, del 1 al 10.",pts:"Suma el promedio de sus 5 votos."},
-{id:"R2",n:"Plataforma 2×2",kind:"plat",how:"Uno defiende arriba y otro entra a desafiar. Tocá quién ganó: el que pierde va al final de la fila. Dura 5 minutos.",pts:"1 punto por cada rival que sacás de la plataforma."},
-{id:"R3",n:"Plataforma 4×4",kind:"plat",how:"Igual que la 2×2, en el tatami grande. Dura 5 minutos.",pts:"1 punto por cada rival que sacás."},
+{id:"R2",n:"Plataforma 2×1",kind:"plat",how:"Uno defiende arriba y otro entra a desafiar. Tocá quién ganó: el que pierde va al final de la fila. Dura 5 minutos.",pts:"1 punto por cada rival que sacás de la plataforma."},
+{id:"R3",n:"Plataforma 2×2",kind:"plat",how:"Igual que la 2×1, en la plataforma grande. Dura 5 minutos.",pts:"1 punto por cada rival que sacás."},
 {id:"R4",n:"Guerra de choques",kind:"team",how:"Equipo A (1.º y 4.º) contra Equipo B (2.º y 3.º), a los choques. Cada vez que un país hace un punto, tocá +1. Dura 10 minutos o termina antes si un equipo saca 100 de ventaja.",pts:"1 punto en la tabla por cada punto que hace."}];
 const WAR_SEC=600,WAR_GAP=100,PLAT_SEC=300,P_SACAR=1,P_GPT=1,P_WIN=10,P_TIE=5;
 const RPTS={1:4,2:3,3:2,4:1};
