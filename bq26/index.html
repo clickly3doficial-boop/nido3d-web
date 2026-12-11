@@ -403,6 +403,18 @@ body.tv .mid .stage{font-size:min(1.7vw,2.6vh);color:var(--mute)}
 body.tv .varbox{background:#0a84ff;border-radius:2vmin;padding:1.6vmin 2vmin;text-align:center;box-shadow:0 1vmin 4vmin rgba(10,132,255,.45)}
 body.tv .varbox b{color:#fff;font-size:min(1.9vw,3vh);line-height:1.25}
 body.tv #matchBtns,body.tv #msg{display:none!important}
+@media (max-width:760px){
+body:not(.tv) .side .head{padding:14px 12px 0;gap:10px;height:56px;box-sizing:content-box;align-items:center}
+body:not(.tv) .flagbig{width:46px;border-radius:6px}
+body:not(.tv) .who{flex:1}
+body:not(.tv) .code{font-size:24px;display:flex;align-items:center;gap:2px}
+body:not(.tv) .fname{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+body:not(.tv) .score{height:108px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:88px;padding:0 0 4px}
+body:not(.tv) .side.lead .score{color:var(--accent)}
+body:not(.tv) .mid .lbl{font-size:22px}
+body:not(.tv) .acts{padding:0 10px 10px;gap:6px}
+}
+
 body.tv .mid .row.ctrl{display:none!important}
 body.tv .state{font-size:min(1.5vw,2.4vh)!important;padding:.6vmin 1.8vmin!important;border-radius:5vmin}
 body.tv .msg{flex:0 0 auto;margin:0;font-size:min(1.4vw,2.2vh)}
