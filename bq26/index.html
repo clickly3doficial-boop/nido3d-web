@@ -85,7 +85,7 @@ body.tv.vivo #v-vivo{visibility:hidden}
 .vclk b{font-size:calc(36*var(--u));font-weight:700;color:#f5f5f7;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .vclk span{display:flex;align-items:center;gap:calc(7*var(--u));font-size:calc(15*var(--u));font-weight:600;line-height:1}
 .vclk i{width:calc(9*var(--u));height:calc(9*var(--u));border-radius:50%;background:currentColor}
-.vrow{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(56*var(--u));width:calc(1256*var(--u));height:calc(76*var(--u));display:flex;gap:calc(14*var(--u))}
+.lv-vrow{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(56*var(--u));width:calc(1256*var(--u));height:calc(76*var(--u));display:flex;gap:calc(14*var(--u))}
 .vcard{flex:1;height:100%;border-radius:calc(20*var(--u));box-sizing:border-box;padding:0 calc(28*var(--u));display:flex;align-items:center;gap:calc(16*var(--u))}
 .vcard.r{flex-direction:row-reverse}
 .vf{width:calc(48*var(--u));height:calc(36*var(--u));border-radius:calc(5*var(--u));overflow:hidden;flex:none}.vf img,.vf>div,.vf svg{width:100%;height:100%;object-fit:cover;display:block}
@@ -1051,7 +1051,7 @@ function vivoHTML(){const x=find(S.live);if(!x||!x.a)return "";const mm=m(x.id),
   const who=vo?(vo.s?x.b:x.a):"",w=mm.done?winnerOf(x):null;
   return `<div class="vscrim"></div><div class="vclk vg"><b id="vvClock">${vivoClock(x,mm)}</b><span style="color:${pausa?"#ffd60a":sc}"><i></i>${pausa?"En pausa":st}</span></div>
   ${pausa?`<div class="vban"><span class="vcd" style="background:#fff"></span>TARJETA AZUL · ${esc(who)} · VAR EN REVISIÓN</div>`:(mm.done?`<div class="vban win">${w?"GANA "+esc(w):"EMPATE"}</div>`:"")}
-  <div class="vrow">${card(x.a,0,sa,sa>sb,false)}<div class="vmid vg"><img alt="BQ26" src="${VMARK}"></div>${card(x.b,1,sb,sb>sa,true)}</div>
+  <div class="lv-vrow">${card(x.a,0,sa,sa>sb,false)}<div class="vmid vg"><img alt="BQ26" src="${VMARK}"></div>${card(x.b,1,sb,sb>sa,true)}</div>
   <div class="vspon">PATROCINADO POR BQ26 · WATER BAR · SHOW BQ AWARDS</div>`;}
 function renderVivo(){const on=vivoOn();document.body.classList.toggle("vivo",on);const ui=$("vivoUI");if(!ui)return;
   if(!on){ui.innerHTML="";return;}
