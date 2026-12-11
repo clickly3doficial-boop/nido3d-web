@@ -107,7 +107,7 @@ main{padding:28px max(16px,calc((100% - 1200px)/2)) 60px}
 .pens{position:absolute;left:2cqh;top:2cqh;padding:.8cqh 2cqh;border-radius:99cqh;font-size:2.4cqh;font-weight:700;letter-spacing:.08em;background:rgba(255,255,255,.14);box-shadow:0 0 0 1px rgba(255,255,255,.25)}
 .ppod{display:flex;align-items:flex-end;justify-content:center;gap:5cqh}.ppod>div{display:flex;flex-direction:column;align-items:center;gap:1cqh;font-weight:700;font-size:3.6cqh;animation:pfade .8s both}
 .ppod .c1{animation-delay:.9s}.ppod .c2{animation-delay:.5s}.ppod .c3{animation-delay:.2s}.ppod img{height:25cqh}.ppod .c1 img{height:32cqh}.ppod small{font-size:2.6cqh;color:#aab3c5;font-weight:500}
-.ppod .mini{width:7cqh;height:4.8cqh;border-radius:.8cqh;overflow:hidden}.ppod .mini img{width:100%;height:100%;object-fit:cover}
+.ppod .mini{width:7cqh;height:4.8cqh;border-radius:.8cqh;overflow:hidden;flex:none}.ppod .mini img,.ppod .c1 .mini img{width:100%;height:100%;object-fit:cover;display:block}
 .pref{display:flex;gap:6cqh;align-items:center;justify-content:center;animation:pfade .8s 1.4s both}.pref div{display:flex;flex-direction:column;align-items:center;font-weight:700;font-size:3cqh;gap:.6cqh}.pref img{height:15cqh}.pref small{font-size:2.2cqh;color:#aab3c5;font-weight:500}
 .pconf{position:absolute;inset:0;pointer-events:none;overflow:hidden}.pconf i{position:absolute;top:-6cqh;left:var(--x);width:1.6cqh;height:2.8cqh;background:var(--c);opacity:.95;border-radius:.3cqh;animation:pfall var(--t) var(--d) linear infinite}
 @keyframes pfall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(112cqh) rotate(var(--r))}}
@@ -139,7 +139,7 @@ main{padding:28px max(16px,calc((100% - 1200px)/2)) 60px}
 .pwho{animation:pfade .9s 1.35s both,wig 2.6s 2.4s ease-in-out infinite}@keyframes wig{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 .pbig{animation:pfade .9s .5s both,wig 3s 1.6s ease-in-out infinite}
 .plogo{animation:pin 1.1s cubic-bezier(.18,.9,.25,1.1) both,bob 3.6s 1.3s ease-in-out infinite}
-.ppod img{animation:bob 3.4s ease-in-out infinite}.ppod .c2 img{animation-delay:-1s}.ppod .c3 img{animation-delay:-2s}.pref img{animation:bob 3.4s ease-in-out infinite}.pref div:nth-child(2) img{animation-delay:-1s}.pref div:nth-child(3) img{animation-delay:-2s}
+.ppod img{animation:bob 3.4s ease-in-out infinite}.ppod .mini img{animation:none}.ppod .c2 img{animation-delay:-1s}.ppod .c3 img{animation-delay:-2s}.pref img{animation:bob 3.4s ease-in-out infinite}.pref div:nth-child(2) img{animation-delay:-1s}.pref div:nth-child(3) img{animation-delay:-2s}
 .pkick{animation:pfade .8s .35s both,wig 3s 1.2s ease-in-out infinite}
 
 #goldfx{display:none}
