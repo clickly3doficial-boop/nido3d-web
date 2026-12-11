@@ -382,6 +382,29 @@ body.tv .mid .row.ctrl{display:flex!important;flex-wrap:wrap;justify-content:cen
 body.tv .mid .btn{font-size:min(1.3vw,2vh);padding:min(.9vw,1.3vh) min(1.4vw,2vh)}
 body.tv #matchBtns{display:flex!important;flex:0 0 auto;justify-content:center;gap:1vmin;margin:0}
 body.tv #matchBtns .btn{font-size:min(1.3vw,2vh);padding:min(.8vw,1.2vh) min(1.6vw,2.4vh)}
+
+/* celu: fila de tarjetas sin cortarse */
+.acts2{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;padding:0 10px 12px!important}
+.acts2 .act{min-width:0;padding:10px 1px!important;font-size:11px!important;letter-spacing:-.02em!important;font-weight:700!important;overflow:hidden;text-overflow:clip;white-space:nowrap}
+/* modo TV: transmisión, sin botones de puntos */
+body.tv .board{grid-template-columns:1fr minmax(0,.62fr) 1fr!important;gap:2vmin!important;align-items:stretch}
+body.tv .side{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:3vmin;padding:2vmin 1vmin}
+body.tv .side .head{flex-direction:column;align-items:center;text-align:center;padding:0;gap:1.4vmin}
+body.tv .side .who{align-items:center;text-align:center}
+body.tv .flagbig{width:min(15vw,20vh)!important;border-radius:1.2vmin}
+body.tv .code{font-size:min(5.5vw,8vh)!important;font-weight:700;letter-spacing:-.03em}
+body.tv .fname{font-size:min(1.8vw,2.8vh)!important;color:var(--mute)}
+body.tv .score{flex:0 0 auto!important;justify-content:center;font-size:min(24vw,40vh)!important;line-height:1;padding:0!important;letter-spacing:-.06em}
+body.tv .side.lead .score{color:#6cc0ff;text-shadow:0 .6vmin 3vmin rgba(41,151,255,.35)}
+body.tv .mid{justify-content:center;border-radius:3vmin}
+body.tv .mid .clock{font-size:min(9vw,15vh)!important;font-weight:700;letter-spacing:-.04em}
+body.tv .mid .clock.zero{font-size:min(5vw,8vh)!important}
+body.tv .mid .stage{font-size:min(1.7vw,2.6vh);color:var(--mute)}
+body.tv .varbox{background:#0a84ff;border-radius:2vmin;padding:1.6vmin 2vmin;text-align:center;box-shadow:0 1vmin 4vmin rgba(10,132,255,.45)}
+body.tv .varbox b{color:#fff;font-size:min(1.9vw,3vh);line-height:1.25}
+body.tv #matchBtns,body.tv #msg{display:none!important}
+body.tv .mid .row.ctrl{display:none!important}
+body.tv .state{font-size:min(1.5vw,2.4vh)!important;padding:.6vmin 1.8vmin!important;border-radius:5vmin}
 body.tv .msg{flex:0 0 auto;margin:0;font-size:min(1.4vw,2.2vh)}
 body.tv .msg:empty{display:none}
 .winl{font-size:20px;font-weight:700;letter-spacing:-.01em;background:linear-gradient(180deg,#ffe9a8,#e0a526);-webkit-background-clip:text;background-clip:text;color:transparent}body.tv .winl{font-size:min(2.6vw,4vh)}
@@ -626,6 +649,7 @@ async function connect(){
   },()=>{clearTimeout(timer);goLocal();});
 }
 
+new MutationObserver(()=>{const t=document.body.classList.contains("tv");if(t!==window.__tvPrev){window.__tvPrev=t;try{$("board").__k=null;renderLive();}catch(e){}}}).observe(document.body,{attributes:true,attributeFilter:["class"]});
 /* ---------- render ---------- */
 const $=id=>document.getElementById(id);
 function flag(k,cls){return `<div class="${cls||"mini"}">${FLAGS[k]||""}</div>`;}
@@ -775,21 +799,21 @@ function renderLive(){
     return `<button class="chip ${st} ${S.live===x.id?"sel":""}" data-pick="${x.id}" ${can?"":"disabled"}><b>${esc(x.lb)}</b><span>${esc(sub+tag)}</span></button>`;}).join("");
   const x=S.live?find(S.live):null;
   if(!x||!x.a){$("board").innerHTML=`<div class="mid" style="grid-column:1/-1;padding:40px"><div class="lbl">${curRonda()?"Primero, las rondas":"Elegí un combate"}</div><div class="stage">${curRonda()?"Los cruces C1–C6 de arriba son provisorios: se arman con la tabla cuando terminen las 4 rondas.":"Tocá “Abrir combate” o un combate de arriba."}</div></div>`;$("matchBtns").innerHTML="";$("log").innerHTML="";return;}
-  const mm=m(x.id),sa=score(x.id,0),sb=score(x.id,1),clas=isClas(x.id);
+  const mm=m(x.id),sa=score(x.id,0),sb=score(x.id,1),clas=isClas(x.id),TV=document.body.classList.contains("tv");
   const side=(k,i,sc,lead)=>{const cd=cardsOf(x.id,i);const badge=(cd.y?`<span class="card-y" title="Amarillas">${cd.y>1?cd.y:""}</span>`:"")+(cd.r?`<span class="card-r" title="Roja"></span>`:"")+(cd.b?`<span class="card-b" title="Azul usada"></span>`:"");
     return `<div class="side ${lead?"lead":""}"><div class="head"><div class="flagbig">${FLAGS[k]}</div>
     <div class="who"><span class="code">${k}${badge}</span><span class="fname">${esc(S.names[k]||COUNTRY[k])}</span></div></div>
     <div class="score">${sc}</div>
-    <div class="acts ctrl">${ACTIONS.filter(a=>(clas?a.clas:a.elim)!==null).map(a=>{const val=clas?a.clas:a.elim;const off=mm.done||(a.k==="derribo"&&protect(x));
+    ${TV?"":`<div class="acts ctrl">${ACTIONS.filter(a=>(clas?a.clas:a.elim)!==null).map(a=>{const val=clas?a.clas:a.elim;const off=mm.done||(a.k==="derribo"&&protect(x));
       return `<button class="act ${a.v?"void":"plus"}" data-act="${a.k}" data-side="${i}" ${off?"disabled":""} title="${a.v?"Se registra, no suma":""}"><em>${a.v?"0":"+"+val}</em>${a.n}</button>`;}).join("")}
       <button class="act minus" data-anular="${i}" ${mm.done||!sc?"disabled":""}><em>−</em>Anular punto</button></div>
-    <div class="acts2 ctrl"><button class="act ycard" data-card="amarilla" data-side="${i}" ${mm.done?"disabled":""}>Amarilla</button><button class="act rcard" data-card="roja" data-side="${i}" ${mm.done?"disabled":""}>Roja</button><button class="act bcard" data-azul="${i}" ${mm.done||cardsOf(x.id,i).b?"disabled":""}>${cardsOf(x.id,i).b?"Azul usada":"Azul"}</button></div></div>`;};
+    <div class="acts2 ctrl"><button class="act ycard" data-card="amarilla" data-side="${i}" ${mm.done?"disabled":""}>Amarilla</button><button class="act rcard" data-card="roja" data-side="${i}" ${mm.done?"disabled":""}>Roja</button><button class="act bcard" data-azul="${i}" ${mm.done||cardsOf(x.id,i).b?"disabled":""}>${cardsOf(x.id,i).b?"Azul usada":"Azul"}</button></div>`}</div>`;};
   const r=remaining();
   setBoard(side(x.a,0,sa,sa>sb)+
     `<div class="mid"><div class="lbl">${esc(x.lb)}</div><div class="stage">${esc(x.st)}${clas?"":" · "+(halfOf(S.live)===1?"1.er tiempo":"2.º tiempo")}</div>
       <div class="clock num ${r<=0&&!mm.gold&&!(mm.hb&&!clas)?"zero":""}" id="clock">${mm.gold?goldTxt(mm):(!clas&&mm.hb&&!mm.done)?`<span class="gl">FIN DEL<br>1.ER TIEMPO</span>`:r<=0?"TIEMPO":fmt(r)}</div>
       <span class="state ${mm.done?"done":"live"}">${mm.done?"Finalizado":(!clas&&mm.hb)?"Entre tiempos":"En juego"}</span>${mm.done?`<div class="winl">${winnerOf(x)?"Gana "+winnerOf(x):"Empate"}</div>`:""}${protect(x)&&!clas?`<span class="safe">Sin derribo · protección ESP</span>`:""}${mm.gold&&!mm.done?`<span class="safe">BQ Gold · gana el primer punto en el torso</span>`:""}
-      ${(()=>{const vo=varOpen(x.id);return vo&&!mm.done?`<div class="varbox"><b>TARJETA AZUL · ${x.a&&(vo.s?x.b:x.a)} · VAR</b><button class="btn ghost" data-var="mantiene">VAR: se mantiene la decisión</button><button class="btn ghost" data-var="anula">VAR: no es punto, anular el del rival</button></div>`:"";})()}<div class="row ctrl">${(!clas&&mm.hb&&!mm.done)?`<button class="btn" data-t="half2">Iniciar 2.º tiempo</button>`:`<button class="btn" data-t="toggle" ${mm.done?"disabled":""}>${S.timer.run?"Pausar":"Iniciar"}</button>`}<button class="btn ghost" data-t="reset">Reiniciar reloj</button>${!mm.done&&!(!clas&&mm.hb)&&!mm.gold?`<button class="btn ghost" data-t="add" data-s="5">+5 s</button><button class="btn ghost" data-t="add" data-s="10">+10 s</button>`:""}${!S.timer.run&&!mm.done&&IOS?`<button class="btn ghost" data-ios="combat">Iniciar + temporizador iPhone</button>`:""}</div></div>`+
+      ${(()=>{const vo=varOpen(x.id);return vo&&!mm.done?`<div class="varbox"><b>TARJETA AZUL · ${x.a&&(vo.s?x.b:x.a)} · VAR EN REVISIÓN</b>${TV?"":`<button class="btn ghost" data-var="mantiene">VAR: se mantiene la decisión</button><button class="btn ghost" data-var="anula">VAR: no es punto, anular el del rival</button>`}</div>`:"";})()}<div class="row ctrl">${TV?"":""}${(!clas&&mm.hb&&!mm.done)?`<button class="btn" data-t="half2">Iniciar 2.º tiempo</button>`:`<button class="btn" data-t="toggle" ${mm.done?"disabled":""}>${S.timer.run?"Pausar":"Iniciar"}</button>`}<button class="btn ghost" data-t="reset">Reiniciar reloj</button>${!mm.done&&!(!clas&&mm.hb)&&!mm.gold?`<button class="btn ghost" data-t="add" data-s="5">+5 s</button><button class="btn ghost" data-t="add" data-s="10">+10 s</button>`:""}${!S.timer.run&&!mm.done&&IOS?`<button class="btn ghost" data-ios="combat">Iniciar + temporizador iPhone</button>`:""}</div></div>`+
     side(x.b,1,sb,sb>sa));
   $("matchBtns").innerHTML=mm.done
     ?`<button class="btn ghost" data-do="reopen">Reabrir combate</button>`
