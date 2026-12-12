@@ -1077,7 +1077,7 @@ function bigTime(){let o=document.getElementById("bigTime");if(!o){o=document.cr
     o.style.cssText="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#e0201b;color:#fff;font:800 min(28vw,40vh)/1 system-ui,-apple-system,sans-serif;letter-spacing:-.03em;cursor:pointer";
     o.onclick=()=>o.remove();document.body.appendChild(o);}
   o.animate&&o.animate([{opacity:1},{opacity:.35},{opacity:1}],{duration:500,iterations:6});clearTimeout(bigTime.t);bigTime.t=setTimeout(()=>o.remove(),6000);}
-function alarm(){buzz();try{unlockAudio();tone([233,294,349],2.6,.9,"sawtooth");}catch(e){}bigTime();flash("¡Se terminó el tiempo!");}
+function alarm(){buzz();bigTime();flash("¡Se terminó el tiempo!");}
 function watch10(key,left){const k=key+":10",prev=LAST[k];LAST[k]=left;if(prev!==undefined&&prev>10&&left<=10&&left>0)warn10();}
 function halfOf(id){const q=S.matches[id];return (q&&q.half)||1;}
 function autoEnd(){const id=S.live;if(!id||remaining()>0)return;if(!isClas(id)){const q=S.matches[id];if(q&&(q.done||q.gold||q.hb))return;if(halfOf(id)===1){commit(()=>{const mm=m(id);mm.hb=true;S.timer.acc=curDur();S.timer.run=false;});flash("Fin del 1.er tiempo. Tocá «Iniciar 2.º tiempo».");return;}if(score(id,0)===score(id,1)&&!GA[id])goldAsk(id);return;}const mm=S.matches[id];if(mm&&mm.done)return;commit(()=>{m(id).done=true;S.timer.acc=curDur();S.timer.run=false;});flash("Se terminó el tiempo: combate finalizado.");}
