@@ -390,7 +390,9 @@ body.tv #matchBtns .btn{font-size:min(1.3vw,2vh);padding:min(.8vw,1.2vh) min(1.6
 
 /* celu: fila de tarjetas sin cortarse */
 .acts2{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;padding:0 10px 12px!important}
-.acts2 .act{min-height:42px;min-width:0;padding:10px 1px!important;font-size:11px!important;letter-spacing:-.02em!important;font-weight:700!important;overflow:hidden;text-overflow:clip;white-space:nowrap}
+.side{container-type:inline-size;container-name:side}
+.acts2 .act{min-height:42px;min-width:0;padding:10px 4px!important;font-size:clamp(11px,4.6cqw,16px)!important;letter-spacing:-.01em!important;font-weight:700!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@container side (max-width:239px){.acts2{grid-template-columns:1fr!important}.acts2 .act{min-height:38px;padding:8px 4px!important;font-size:14px!important}}
 /* modo TV: transmisión, sin botones de puntos */
 body.tv .board{grid-template-columns:1fr minmax(0,.62fr) 1fr!important;gap:2vmin!important;align-items:stretch}
 body.tv .side{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:3vmin;padding:2vmin 1vmin}
@@ -876,7 +878,7 @@ function renderLive(){
     ${TV?"":`<div class="acts ctrl">${ACTIONS.filter(a=>(clas?a.clas:a.elim)!==null).map(a=>{const val=clas?a.clas:a.elim;const off=mm.done||(a.k==="derribo"&&protect(x));
       return `<button class="act ${a.v?"void":"plus"}" data-act="${a.k}" data-side="${i}" ${off?"disabled":""} title="${a.v?"Se registra, no suma":""}"><em>${a.v?"0":"+"+val}</em>${a.n}</button>`;}).join("")}
       <button class="act minus" data-anular="${i}" ${mm.done||!sc?"disabled":""}><em>−</em>Anular punto</button></div>
-    <div class="acts2 ctrl"><button class="act ycard" data-card="amarilla" data-side="${i}" aria-label="Tarjeta amarilla" title="Amarilla" ${mm.done?"disabled":""}></button><button class="act rcard" data-card="roja" data-side="${i}" aria-label="Tarjeta roja" title="Roja" ${mm.done?"disabled":""}></button><button class="act bcard" data-azul="${i}" aria-label="Tarjeta azul" title="Azul" ${mm.done||cardsOf(x.id,i).b?"disabled":""}></button></div>`}</div>`;};
+    <div class="acts2 ctrl"><button class="act ycard" data-card="amarilla" data-side="${i}" aria-label="Tarjeta amarilla" title="Amarilla" ${mm.done?"disabled":""}>Amarilla</button><button class="act rcard" data-card="roja" data-side="${i}" aria-label="Tarjeta roja" title="Roja" ${mm.done?"disabled":""}>Roja</button><button class="act bcard" data-azul="${i}" aria-label="Tarjeta azul" title="Azul" ${mm.done||cardsOf(x.id,i).b?"disabled":""}>Azul</button></div>`}</div>`;};
   const r=remaining();
   setBoard(side(x.a,0,sa,sa>sb)+
     `<div class="mid"><div class="lbl">${esc(x.lb)}</div><div class="stage">${esc(x.st)}${clas?"":" · "+(halfOf(S.live)===1?"1.er tiempo":"2.º tiempo")}</div>
