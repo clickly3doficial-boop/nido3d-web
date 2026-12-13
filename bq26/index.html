@@ -565,6 +565,14 @@ body.tv #v-tabla.on,body.tv #v-llaves.on{flex:1;min-height:0;overflow:auto;paddi
       <label for="durE">Eliminatorias: duración de cada tiempo (son 2)<select id="durE"><option value="300">5:00</option><option value="60">1:00 · para probar</option></select></label>
       <div class="row" style="justify-content:flex-start"><button class="btn ghost" id="tvBtn">Modo TV (pantalla completa)</button><button class="btn ghost" id="resetBtn">Reiniciar torneo</button><button class="btn ghost" id="alarmBtn">Probar alarma</button></div>
     </div></div>
+    <div class="card"><h3>Combates de prueba</h3><div class="form">
+      <div class="rdesc" style="padding:0">Elegí quiénes pelean y el tipo de combate. Usa las reglas reales (la semifinal y la final son 2 tiempos, con BQ Gold si empatan) y <b>no cuenta</b> para la tabla ni las llaves.</div>
+      <label for="tA">Luchador A<select id="tA"><option value="USA">USA</option><option value="ESP">ESP</option><option value="BRS">BRS</option><option value="EGP">EGP</option></select></label>
+      <label for="tB">Luchador B<select id="tB"><option value="ESP">ESP</option><option value="USA">USA</option><option value="BRS">BRS</option><option value="EGP">EGP</option></select></label>
+      <label for="tK">Tipo de combate<select id="tK"><option value="sf">Semifinal · 2 tiempos</option><option value="f">Final · 2 tiempos</option><option value="c">Clasificación (C) · 1 tiempo</option></select></label>
+      <div class="row" style="justify-content:flex-start"><button class="btn" id="testBtn">Abrir combate de prueba</button><button class="btn ghost" id="testDel">Borrar la prueba</button></div>
+      <div class="rdesc" id="testInfo" style="padding:0"></div>
+    </div></div>
     <div class="card"><h3>Premiación</h3><div class="rdesc" id="premInfo"></div><div class="row" id="premCtl" style="justify-content:flex-start;padding:0 20px 18px"></div><div class="premprev" id="premPrev"></div></div>
     <div class="card"><h3>Luchadores</h3><div class="form" id="names"></div></div>
     <div class="card"><h3>Puntaje oficial</h3>
@@ -632,7 +640,7 @@ try{const c=JSON.parse(localStorage.getItem(KEY)||"null");if(c&&c.matches)S=migr
 
 function migrate(x){if(x){if(x.durC!==180&&x.durC!==60)x.durC=180;if(x.durE!==300&&x.durE!==60)x.durE=300;}if(x&&!x.dur5){x.dur5=true;}if(x&&!x.durC){x.durC=180;x.durE=300;}if(x&&!x.ordT){x.order="T";x.ordT=true;}if(x&&x.rondasOf!==2){x.rondas={};x.rondasOf=2;}return x;}
 function m(id){return S.matches[id]||(S.matches[id]={ev:[],done:false});}
-function isClas(id){return !/^(SF1|SF2|3P|F)$/.test(id);}
+function isClas(id){return !/^(SF1|SF2|3P|F|PE)$/.test(id);}
 function score(id,side){const mm=S.matches[id];if(!mm)return 0;const st=isClas(id)?"clas":"elim";const stack=[];let t=0;
   for(const e of mm.ev){if(e.s!==side||e.x)continue;if(e.k==="anular"){const v=stack.pop();if(v)t-=v;continue;}
     const a=ACTIONS.find(x=>x.k===e.k);const v=(a&&a[st])||0;if(v>0){stack.push(v);t+=v;}}return t;}
@@ -665,7 +673,7 @@ function elimList(){
   return out;
 }
 function allMatches(){return[...clasList(),...elimList()];}
-function find(id){return allMatches().find(x=>x.id===id);}
+function find(id){if(S.test&&S.test.id===id)return{id:S.test.id,lb:S.test.lb,a:S.test.a,b:S.test.b,st:"Combate de prueba"};return allMatches().find(x=>x.id===id);}
 const DEV=(()=>{try{let d=localStorage.getItem("bq26-dev");if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem("bq26-dev",d);}return d;}catch(e){return Math.random().toString(36).slice(2,10);}})();
 let SKEW={};try{SKEW=JSON.parse(localStorage.getItem("bq26-skew")||"{}")||{};}catch(e){}
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -859,7 +867,7 @@ function renderTV(){const el=$("v-tv");if(!el)return;const stg=tvStage();if(stg!
   el.innerHTML=head+body;}
 function setBoard(h){const b=$("board"),k=h.replace(/(id="clock"[^>]*>)[\s\S]*?(<\/div>)/,"$1$2");if(b.__k===k){const c=$("clock"),m=h.match(/id="clock"[^>]*>([\s\S]*?)<\/div>/);if(c&&m&&c.innerHTML!==m[1])c.innerHTML=m[1];return;}b.__k=k;b.innerHTML=h;}
 function renderLive(){
-  const list=allMatches();
+  const list=allMatches();if(S.test)list.push(find(S.test.id));
   $("chips").innerHTML=list.map(x=>{const mm=S.matches[x.id];const st=mm?.done?"done":(S.live===x.id?"live":"");const can=!!(x.a&&x.b);
     const sub=can?`${x.a} vs ${x.b}`:"Por definir";const tag=mm?.done?` · ${score(x.id,0)}–${score(x.id,1)}`:S.live===x.id?" · en vivo":"";
     return `<button class="chip ${st} ${S.live===x.id?"sel":""}" data-pick="${x.id}" ${can?"":"disabled"}><b>${esc(x.lb)}</b><span>${esc(sub+tag)}</span></button>`;}).join("");
@@ -995,6 +1003,7 @@ g.innerHTML=h;})();
 function renderSettings(){
   document.querySelectorAll("#segOrder button").forEach(b=>b.classList.toggle("on",b.dataset.o===S.order));
   document.querySelectorAll("#segProt button").forEach(b=>b.classList.toggle("on",(b.dataset.prot==="1")===(S.protESP!==false)));
+  $("testInfo").textContent=S.test?"Prueba cargada: "+S.test.lb+" · "+S.test.a+" vs "+S.test.b+".":"No hay ninguna prueba cargada.";$("testDel").disabled=!S.test;
   $("durC").value=String(S.durC||180);$("durE").value=String(S.durE||300);
   if(!document.activeElement||!document.activeElement.dataset.name){
     $("names").innerHTML=TEAMS.map(k=>`<div class="trow">${flag(k)}<label style="flex:1">${k} · ${COUNTRY[k]}<input id="n-${k}" data-name="${k}" placeholder="Nombre del luchador" value="${esc(S.names[k])}" maxlength="30"></label></div>`).join("");}
@@ -1048,6 +1057,8 @@ document.addEventListener("click",ev=>{
   if(b.id==="tvBtn"){location.hash="#vivo";document.body.classList.add("tv");renderNav();renderTV();const el=document.documentElement;
     if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});return;}
   if(b.id==="alarmBtn"){alarm();return;}
+  if(b.id==="testBtn"){const a=$("tA").value,c=$("tB").value,k=$("tK").value;if(a===c){flash("Elegí dos luchadores distintos.");return;}const id=k==="c"?"PC":"PE",lb="PRUEBA · "+(k==="c"?"C":k==="f"?"Final":"Semifinal");commit(()=>{S.test={id,lb,a,b:c};delete S.matches[id];S.live=id;m(id);S.timer={run:false,start:0,acc:0};if(k!=="c")S.tvLl=true;});location.hash="#vivo";return;}
+  if(b.id==="testDel"){commit(()=>{if(S.test){delete S.matches[S.test.id];if(S.live===S.test.id){S.live=null;S.timer={run:false,start:0,acc:0};}S.test=null;}});return;}
   if(b.id==="resetBtn"){ask("¿Reiniciar el torneo? Se borran todos los puntos y resultados.",()=>commit(()=>{const keep={order:S.order,ordT:true,durC:S.durC,durE:S.durE,names:S.names,rev:S.rev,protESP:S.protESP};S=Object.assign(fresh(),keep);}));return;}
 });
 document.addEventListener("click",e=>{if(!document.body.classList.contains("tv"))return;if(e.target.closest("#v-prem")){premGo(e.clientX<innerWidth/2?-1:1);return;}if(e.target.closest("#v-tv")){if(tvStage()==="water"){tvAdvance();return;}if(tvStage()==="show"){tvAdvance();return;}goRonda(e.clientX<innerWidth/2?"prev":"next");return;}
