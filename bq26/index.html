@@ -601,7 +601,7 @@ const TEAMS=["USA","ESP","BRS","EGP"];
 const ORDERS={A:[["USA","ESP"],["BRS","EGP"],["USA","BRS"],["ESP","EGP"],["USA","EGP"],["ESP","BRS"]],
               N:[["BRS","EGP"],["USA","ESP"],["ESP","EGP"],["USA","BRS"],["ESP","BRS"],["USA","EGP"]]};
 const ACTIONS=[{k:"torso",n:"Torso",clas:1,elim:1},{k:"cabeza",n:"Cabeza",clas:0,elim:0,v:1},{k:"bajo",n:"Bajo",clas:0,elim:0,v:1},
-               {k:"derribo",n:"Derribo",clas:null,elim:10},{k:"sacar",n:"Sacar",clas:null,elim:10},{k:"pie",n:"1 pie fuera",clas:null,elim:5}];
+               {k:"derribo",n:"Derribo",clas:null,elim:10},{k:"sacar",n:"Sacar",clas:null,elim:10},{k:"pie",n:"1 pie fuera",clas:null,elim:5},{k:"advertencia",n:"Advertencia",clas:0,elim:0,w:1}];
 const RONDAS=[{id:"R1",n:"Ronda de habilidades",kind:"votes",how:"Cada país muestra su habilidad. Cargá el voto de cada persona, del 1 al 10.",pts:"Suma el promedio de sus 5 votos."},
 {id:"R2",n:"Plataforma 2×1",kind:"plat",how:"Uno defiende arriba y otro entra a desafiar. Tocá quién ganó: el que pierde va al final de la fila. Dura 5 minutos.",pts:"1 punto por cada rival que sacás de la plataforma."},
 {id:"R3",n:"Plataforma 2×2",kind:"plat",how:"Igual que la 2×1, en la plataforma grande. Dura 5 minutos.",pts:"1 punto por cada rival que sacás."},
@@ -882,7 +882,7 @@ function renderLive(){
     <div class="who"><span class="code">${k}${badge}</span><span class="fname">${esc(S.names[k]||COUNTRY[k])}</span></div></div>
     <div class="score">${sc}</div>
     ${TV?"":`<div class="acts ctrl">${ACTIONS.filter(a=>(clas?a.clas:a.elim)!==null).map(a=>{const val=clas?a.clas:a.elim;const off=mm.done||(a.k==="derribo"&&protect(x));
-      return `<button class="act ${a.v?"void":"plus"}" data-act="${a.k}" data-side="${i}" ${off?"disabled":""} title="${a.v?"Se registra, no suma":""}"><em>${a.v?"0":"+"+val}</em>${a.n}</button>`;}).join("")}
+      return `<button class="act ${a.v?"void":"plus"}" data-act="${a.k}" data-side="${i}" ${off?"disabled":""} title="${a.w?"2 advertencias = 1 amarilla · 4 = 1 roja":a.v?"Se registra, no suma":""}"><em>${a.w?"½":a.v?"0":"+"+val}</em>${a.n}</button>`;}).join("")}
       <button class="act minus" data-anular="${i}" ${mm.done||!sc?"disabled":""}><em>−</em>Anular punto</button></div>
     <div class="acts2 ctrl"><button class="act ycard" data-card="amarilla" data-side="${i}" aria-label="Tarjeta amarilla" title="Amarilla" ${mm.done?"disabled":""}>Amarilla</button><button class="act rcard" data-card="roja" data-side="${i}" aria-label="Tarjeta roja" title="Roja" ${mm.done?"disabled":""}>Roja</button><button class="act bcard" data-azul="${i}" aria-label="Tarjeta azul" title="Azul" ${mm.done||cardsOf(x.id,i).b?"disabled":""}>Azul</button></div>`}</div>`;};
   const r=remaining();
@@ -900,7 +900,7 @@ function renderLive(){
   const SPEC={anular:["Punto anulado","−1","v"],amarilla:["Tarjeta amarilla","Advertencia","v"],roja:["Tarjeta roja","Pierde","v"],rinde:["Se rindió","Pierde","v"],azul:["Tarjeta azul","VAR","v"],varr:["VAR de árbitros","Revisión","v"],var:["Resultado VAR","","v"]};
   $("log").innerHTML=mm.ev.length?mm.ev.slice().reverse().map(e=>{const sp=SPEC[e.k];if(sp)return `<li${e.x?' style="opacity:.5;text-decoration:line-through"':""}><span class="num">${fmt(e.t)}</span><b>${e.s?x.b:x.a}</b><span>${sp[0]}${e.why?" · "+esc(e.why):""}</span><span class="${sp[2]}">${sp[1]}</span></li>`;
     const a=ACTIONS.find(z=>z.k===e.k);if(!a)return "";const val=clas?a.clas:a.elim;
-    return `<li><span class="num">${fmt(e.t)}</span><b>${e.s?x.b:x.a}</b><span>${a.n}</span><span class="${a.v?"v":""}">${a.v?"Anulado":"+"+val}</span></li>`;}).join("")
+    return `<li><span class="num">${fmt(e.t)}</span><b>${e.s?x.b:x.a}</b><span>${a.n}${e.auto?" · "+esc(e.why||""):""}</span><span class="${a.v?"v":""}">${a.w?"½ amarilla":a.v?"Anulado":"+"+val}</span></li>`;}).join("")
     :`<li><span></span><span></span><span class="v">Sin acciones todavía</span><span></span></li>`;
   $("msg").textContent=lastMsg;
 }
@@ -1026,12 +1026,14 @@ document.addEventListener("click",ev=>{
   if(b.dataset.card){const id=S.live,sd=+b.dataset.side,k=b.dataset.card,x=find(id);if(!x)return;const who=sd?x.b:x.a,other=sd?x.a:x.b;
     const red=k==="roja";choose(`Tarjeta ${red?"roja":"amarilla"} para ${who}. ${red?`Gana ${other} automáticamente.`:cardsOf(id,sd).y>=1?`Es la segunda amarilla: pasa a roja y gana ${other}.`:"Es una advertencia."} ¿Por qué?`,protect(x)?["Golpe ilegal","Rompió la protección ESP"]:["Golpe ilegal"],why=>commit(()=>{const mm=m(id);mm.ev.push({s:sd,k,why,t:Math.round(elapsed())});
       if(red){S.timer.acc=elapsed();S.timer.run=false;mm.done=true;flash(`Tarjeta roja a ${who}: gana ${other}.`);}else if(cardsOf(id,sd).y>=2){mm.ev.push({s:sd,k:"roja",why:"2 amarillas",t:Math.round(elapsed())});S.timer.acc=elapsed();S.timer.run=false;mm.done=true;flash(`Segunda amarilla a ${who}: roja y descalificado. Gana ${other}.`);}else flash(`Amarilla a ${who}: advertencia.`);}));return;}
-  if(b.dataset.act){const id=S.live,sd=+b.dataset.side,k=b.dataset.act;commit(()=>{const mm=m(id);mm.ev.push({s:sd,k,t:Math.round(elapsed())});if(mm.gold&&k==="torso"&&!mm.done){mm.done=true;S.timer.acc=elapsed();S.timer.run=false;const x=find(id);flash("BQ Gold: punto de "+(sd?x.b:x.a)+". Combate terminado.");}});return;}
+  if(b.dataset.act){const id=S.live,sd=+b.dataset.side,k=b.dataset.act;commit(()=>{const mm=m(id);mm.ev.push({s:sd,k,t:Math.round(elapsed())});
+    if(k==="advertencia"){const x=find(id),who=sd?x.b:x.a,other=sd?x.a:x.b,t=Math.round(elapsed());const nw=mm.ev.filter(e=>e.s===sd&&e.k==="advertencia"&&!e.x).length;
+      if(nw%2===0){mm.ev.push({s:sd,k:"amarilla",why:nw+" advertencias",auto:true,t});if(cardsOf(id,sd).y>=2){mm.ev.push({s:sd,k:"roja",why:"4 advertencias",auto:true,t});S.timer.acc=elapsed();S.timer.run=false;mm.done=true;flash(`4 advertencias a ${who}: roja y descalificado. Gana ${other}.`);}else flash(`2 advertencias a ${who}: tarjeta amarilla.`);}else flash(`Advertencia a ${who} (media amarilla).`);return;}if(mm.gold&&k==="torso"&&!mm.done){mm.done=true;S.timer.acc=elapsed();S.timer.run=false;const x=find(id);flash("BQ Gold: punto de "+(sd?x.b:x.a)+". Combate terminado.");}});return;}
   if(b.dataset.t==="toggle"){commit(()=>{const t=S.timer;if(t.run){t.acc=elapsed();t.run=false;}else{t.start=now();t.sv=OFFOK;t.by=DEV;t.run=true;}});return;}
   if(b.dataset.t==="half2"){commit(()=>{const mm=m(S.live);mm.half=2;mm.hb=false;S.timer={run:false,start:0,acc:0};});return;}
   if(b.dataset.t==="add"){const n=+b.dataset.s;commit(()=>{S.timer.extra=(S.timer.extra||0)+n;});flash(`+${n} s de descuento`);return;}
   if(b.dataset.t==="reset"){commit(()=>{const mm=S.live&&S.matches[S.live];if(mm)mm.hb=false;S.timer={run:false,start:0,acc:0};});return;}
-  if(b.dataset.do==="undo"){commit(()=>{const ev=m(S.live).ev,e=ev.pop();if(e&&e.k==="var"&&e.r==="anula"&&e.src!=="arb"){const az=ev.slice().reverse().find(q=>q.k==="azul");if(az&&ev[az.tg]){delete ev[az.tg].x;if(ev[az.tg].k==="roja")m(S.live).done=true;}}});return;}
+  if(b.dataset.do==="undo"){commit(()=>{const ev=m(S.live).ev;let e=ev.pop();while(e&&e.auto&&ev.length){if(e.k==="roja")m(S.live).done=false;e=ev.pop();}if(e&&e.k==="var"&&e.r==="anula"&&e.src!=="arb"){const az=ev.slice().reverse().find(q=>q.k==="azul");if(az&&ev[az.tg]){delete ev[az.tg].x;if(ev[az.tg].k==="roja")m(S.live).done=true;}}});return;}
   if(b.dataset.do==="finish"){const id=S.live;if(!isClas(id)&&score(id,0)===score(id,1)){if(m(id).gold)flash("BQ Gold: sigue hasta el primer punto en el torso.");else goldAsk(id);return;}
     commit(()=>{m(id).done=true;S.timer.acc=elapsed();S.timer.run=false;});return;}
   if(b.dataset.do==="reopen"){commit(()=>{const mm=m(S.live);mm.done=false;mm.ev=mm.ev.filter(e=>e.k!=="rinde"&&e.k!=="roja");});return;}
