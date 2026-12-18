@@ -603,17 +603,19 @@ const ORDERS={A:[["USA","ESP"],["BRS","EGP"],["USA","BRS"],["ESP","EGP"],["USA",
 const ACTIONS=[{k:"torso",n:"Torso",clas:1,elim:1},{k:"cabeza",n:"Cabeza",clas:0,elim:0,v:1},{k:"bajo",n:"Bajo",clas:0,elim:0,v:1},
                {k:"derribo",n:"Derribo",clas:null,elim:10},{k:"sacar",n:"Sacar",clas:null,elim:10},{k:"pie",n:"1 pie fuera",clas:null,elim:5},{k:"advertencia",n:"Advertencia",clas:0,elim:0,w:1}];
 const RONDAS=[{id:"R1",n:"Ronda de habilidades",kind:"votes",how:"Cada país muestra su habilidad. Cargá el voto de cada persona, del 1 al 10.",pts:"Suma el promedio de sus 5 votos."},
-{id:"R2",n:"Plataforma 2×1",kind:"plat",how:"Uno defiende arriba y otro entra a desafiar. Tocá quién ganó: el que pierde va al final de la fila. Dura 5 minutos.",pts:"1 punto por cada rival que sacás de la plataforma."},
-{id:"R3",n:"Plataforma 2×2",kind:"plat",how:"Igual que la 2×1, en la plataforma grande. Dura 5 minutos.",pts:"1 punto por cada rival que sacás."},
+{id:"R2",n:"Plataforma 2×1",kind:"plat",how:"Uno defiende arriba y otro entra a desafiar. Tocá quién ganó: el que pierde va al final de la fila. Dura 5 minutos. Sin patadas: se pelea lento y controlado, se bloquea y se simula lo épico. Patear o ir rápido es amarilla; con la 2.ª amarilla pierde el cruce (PROPUESTA, no oficial).",pts:"1 punto por cada rival que sacás de la plataforma. Sin patadas."},
+{id:"R3",n:"Plataforma 2×2",kind:"plat",how:"Igual que la 2×1, en la plataforma grande. Dura 5 minutos. Vuelven las patadas y la pelea normal. Con la 2.ª amarilla pierde el cruce (PROPUESTA, no oficial).",pts:"1 punto por cada rival que sacás."},
 {id:"R4",n:"Guerra de choques",kind:"team",how:"Equipo A (1.º y 4.º) contra Equipo B (2.º y 3.º), a los choques. Cada vez que un país hace un punto, tocá +1. Dura 10 minutos o termina antes si un equipo saca 100 de ventaja.",pts:"1 punto en la tabla por cada punto que hace."}];
 const WAR_SEC=600,WAR_GAP=100,PLAT_SEC=300,P_SACAR=1,P_GPT=1,P_WIN=10,P_TIE=5;
 const RPTS={1:4,2:3,3:2,4:1};
 const VOTERS=k=>[["PIA","Pía"],["EMMA","Emma"],...TEAMS.filter(x=>x!==k).map(x=>[x,x])];
 function votePts(r,k){const v=Object.values(((r||{}).votes||{})[k]||{}).filter(n=>n>=1);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):0;}
 function voteAvg(r,k){const v=Object.values(((r||{}).votes||{})[k]||{}).filter(n=>n>=1);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0;}
-function plat(r){const o={top:null,queue:[],pts:{},done:false,duels:0};TEAMS.forEach(k=>o.pts[k]=0);if(!r||!r.order)return o;
+function plat(r){const o={top:null,queue:[],pts:{},done:false,duels:0,cards:{},ylog:[]};TEAMS.forEach(k=>o.pts[k]=0);if(!r||!r.order)return o;
   o.top=r.order[0];o.queue=r.order.slice(1);
-  for(const w of r.log||[]){const ch=o.queue[0];if(!ch)break;o.duels++;o.pts[w]+=P_SACAR;
+  for(const w of r.log||[]){const ch=o.queue[0];if(!ch)break;
+    if(typeof w==="string"&&w.slice(0,2)==="y:"){const pp=w.split(":"),kk=pp[1],why=pp.slice(2).join(":");if(kk!==o.top&&kk!==ch)continue;o.cards[kk]=(o.cards[kk]||0)+1;o.ylog.push({k:kk,why,n:o.cards[kk]});if(o.cards[kk]%2===0){o.duels++;if(kk===o.top){o.queue=o.queue.slice(1).concat(o.top);o.top=ch;}else{o.queue=o.queue.slice(1).concat(ch);}}continue;}
+    o.duels++;o.pts[w]+=P_SACAR;
     if(w===o.top){o.queue=o.queue.slice(1).concat(ch);}else{o.queue=o.queue.slice(1).concat(o.top);o.top=ch;}}
   o.done=!!r.ended;return o;}
 function warLeft(r){if(!r||!r.t)return WAR_SEC;const e=r.t.acc+runSec(r.t);return Math.min(WAR_SEC,Math.max(0,WAR_SEC-e));}
@@ -768,7 +770,7 @@ function renderRondas(){const R=S.rondas||{};const cr=curRonda();
       else{const o=plat(r);const left=platLeft(r);const ch=o.queue[0];
         body=`<div class="plat"><div class="pclock num ${left<=0?"zero":""}" data-pclock="${d.id}">${left<=0?"TIEMPO":fmt(left)}</div>`+
           (o.done?`<div class="pking">Ronda terminada</div>`:
-          `<div class="pq">¿Quién ganó el cruce?</div><div class="pduel"><div>Arriba</div><button class="btn" data-pw="${d.id}" data-pk="${o.top}">${flag(o.top)} Ganó ${o.top}</button><div>Entra</div><button class="btn" data-pw="${d.id}" data-pk="${ch}">${flag(ch)} Ganó ${ch}</button></div><div class="rdesc" style="padding:0">Después entran: ${o.queue.slice(1).concat([]).join(" → ")||"—"}</div>`)+
+          `<div class="pq">¿Quién ganó el cruce?</div><div class="pduel"><div>Arriba</div><button class="btn" data-pw="${d.id}" data-pk="${o.top}">${flag(o.top)} Ganó ${o.top}</button><div>Entra</div><button class="btn" data-pw="${d.id}" data-pk="${ch}">${flag(ch)} Ganó ${ch}</button></div><div class="row ctrl" style="padding:10px 0 0"><button class="btn ghost" data-pcard="${d.id}" data-pk="${o.top}"><span class="card-y"></span> Amarilla a ${o.top}</button><button class="btn ghost" data-pcard="${d.id}" data-pk="${ch}"><span class="card-y"></span> Amarilla a ${ch}</button></div>${o.ylog.length?`<div class="rdesc" style="padding:8px 0 0;white-space:normal">${o.ylog.map(y=>esc(y.k+": amarilla ("+y.why+")"+(y.n%2===0?" · perdió el cruce":""))).join(" · ")}</div>`:""}<div class="rdesc" style="padding:0">Después entran: ${o.queue.slice(1).concat([]).join(" → ")||"—"}</div>`)+
           `<div class="row ctrl">${o.done?"":`<button class="btn ghost" data-pt="${d.id}">${r.t&&r.t.run?"Pausar":"Iniciar"} reloj</button><button class="btn ghost" data-pend="${d.id}">Terminar ronda</button>`}<button class="btn ghost" data-pundo="${d.id}" ${(r.log||[]).length||r.ended?"":"disabled"}>Deshacer</button></div></div>`+
           TEAMS.map(k=>`<div class="rrow">${flag(k)}<b>${k}</b><span class="rdesc" style="padding:0;margin-left:auto">${o.pts[k]?o.pts[k]+" sacado"+(o.pts[k]>1?"s":""):""}</span><span class="rpts">${pts[k]?"+"+pts[k]:""}</span></div>`).join("");}
       return head+ordTxt+safe+body+foot(done?"Ronda completa":r.order?"En juego":"Sin empezar")+`</div>`;}
@@ -1025,7 +1027,7 @@ document.addEventListener("click",ev=>{
     mm.ev.push({s:vo.s,k:"var",src:vo.src,r,what,why:r==="anula"?(what?"se anula "+what:"sin decisión para anular"):"se mantiene la decisión",t});});
     flash((vo.src==="arb"||r==="suma")?(r==="suma"?"VAR: fue punto, +1 para "+nm+". Reanudá el reloj.":"VAR: no fue punto. Reanudá el reloj."):r==="anula"?(what?"VAR: se anula "+what+". Reanudá el reloj.":"VAR: no había decisión para anular. Reanudá el reloj."):"VAR: se mantiene la decisión. Reanudá el reloj.");return;}
   if(b.dataset.card){const id=S.live,sd=+b.dataset.side,k=b.dataset.card,x=find(id);if(!x)return;const who=sd?x.b:x.a,other=sd?x.a:x.b;
-    const red=k==="roja";choose(`Tarjeta ${red?"roja":"amarilla"} para ${who}. ${red?`Gana ${other} automáticamente.`:cardsOf(id,sd).y>=1?`Es la segunda amarilla: pasa a roja y gana ${other}.`:"Es una advertencia."} ¿Por qué?`,protect(x)?["Golpe ilegal","Rompió la protección ESP"]:["Golpe ilegal"],why=>commit(()=>{const mm=m(id);mm.ev.push({s:sd,k,why,t:Math.round(elapsed())});
+    const red=k==="roja";choose(`Tarjeta ${red?"roja":"amarilla"} para ${who}. ${red?`Gana ${other} automáticamente.`:cardsOf(id,sd).y>=1?`Es la segunda amarilla: pasa a roja y gana ${other}.`:"Es una advertencia."} ¿Por qué?`,protect(x)?["Golpe ilegal","Faltó el respeto a las árbitras","Rompió la protección ESP"]:["Golpe ilegal","Faltó el respeto a las árbitras"],why=>commit(()=>{const mm=m(id);mm.ev.push({s:sd,k,why,t:Math.round(elapsed())});
       if(red){S.timer.acc=elapsed();S.timer.run=false;mm.done=true;flash(`Tarjeta roja a ${who}: gana ${other}.`);}else if(cardsOf(id,sd).y>=2){mm.ev.push({s:sd,k:"roja",why:"2 amarillas",t:Math.round(elapsed())});S.timer.acc=elapsed();S.timer.run=false;mm.done=true;flash(`Segunda amarilla a ${who}: roja y descalificado. Gana ${other}.`);}else flash(`Amarilla a ${who}: advertencia.`);}));return;}
   if(b.dataset.act){const id=S.live,sd=+b.dataset.side,k=b.dataset.act;commit(()=>{const mm=m(id);mm.ev.push({s:sd,k,t:Math.round(elapsed())});
     if(k==="advertencia"){const x=find(id),who=sd?x.b:x.a,other=sd?x.a:x.b,t=Math.round(elapsed());const nw=mm.ev.filter(e=>e.s===sd&&e.k==="advertencia"&&!e.x).length;
@@ -1046,6 +1048,8 @@ document.addEventListener("click",ev=>{
   if(b.dataset.ropen!==undefined){openR=b.dataset.ropen||null;renderRondas();return;}
   const RR=()=>{S.rondas=S.rondas||{};return S.rondas;};
   if(b.dataset.pstart){const id=b.dataset.pstart,idx=RONDAS.findIndex(x=>x.id===id);commit(()=>{RR()[id]={order:rndBefore(idx),log:[],t:{run:false,start:0,acc:0}};});return;}
+  if(b.dataset.pcard){const id=b.dataset.pcard,k=b.dataset.pk;const r0=RR()[id];if(!r0||plat(r0).done)return;const n0=(plat(r0).cards[k]||0)%2;const opts=id==="R2"?["Pateó","Fue rápido","Golpe ilegal","Faltó el respeto a las árbitras"]:["Golpe ilegal","Faltó el respeto a las árbitras"];
+    choose(`Tarjeta amarilla para ${k}. ${n0===1?"Es la segunda: pierde el cruce.":"Es una advertencia."} ¿Por qué?`,opts,why=>commit(()=>{const r=RR()[id];if(!r||plat(r).done)return;r.log=(r.log||[]).concat("y:"+k+":"+why);}));return;}
   if(b.dataset.pw){const id=b.dataset.pw,k=b.dataset.pk;commit(()=>{const r=RR()[id];if(!r||plat(r).done)return;r.log=(r.log||[]).concat(k);});return;}
   if(b.dataset.wt){commit(()=>{S.rondas=S.rondas||{};const r=S.rondas.R4=S.rondas.R4||{};if(r.ended)return;const t=r.t=r.t||{run:false,start:0,acc:0};if(t.run){t.acc+=runSec(t);t.run=false;}else{t.start=now();t.sv=OFFOK;t.by=DEV;t.run=true;}});return;}
   if(b.dataset.pt){const id=b.dataset.pt;commit(()=>{const r=RR()[id];if(!r)return;const t=r.t=r.t||{run:false,start:0,acc:0};if(t.run){t.acc+=runSec(t);t.run=false;}else{t.start=now();t.sv=OFFOK;t.by=DEV;t.run=true;}});return;}
