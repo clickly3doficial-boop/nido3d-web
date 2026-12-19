@@ -791,7 +791,7 @@ function tvLive(){if(S.prem&&S.prem.open)return "prem";const id=S.live,L=id&&S.m
   if(id==="F"&&L&&L.hb&&!L.done)return "show";
   if(id&&!(L&&L.done))return "combat";
   if(id&&L&&L.done&&S.tvAckM!==ackTok(id))return "combat";
-  if(id&&id!=="F"&&L&&L.done&&S.tvWater!==ackTok(id))return "water";
+  if(id&&L&&L.done&&S.tvWater!==ackTok(id))return "water";
   if(shownR0()){if(preTabla())return "rtabla";return "ronda";}
   if(!clasDone()||!S.tvLl)return "tabla";
   return "llaves";}
@@ -802,7 +802,7 @@ function tvNext(){if(S.tvPi!=null&&pinKey())return {t:"Siguiente ▶",go:tvFwdH}
   if(st==="ronda"){const sh=shownR0(),d=RONDAS.find(x=>x.id===sh);if(!S.tvR&&holdR()===sh&&d&&rondaDone(d)){if(S.tvRes!==sh)return {t:"Ver Water Bar",go:()=>{S.tvRes=sh;}};return {t:"Pasar a la tabla",go:rondaNextMut};}return null;}
   if(st==="rtabla"){const sr=shownR0(),i=RONDAS.findIndex(x=>x.id===sr);return {t:"Empezar ronda "+(i+1)+": "+RONDAS[i].n,go:()=>{S.tvTabR=sr;}};}
   if(st==="show")return {t:"Iniciar 2.º tiempo",go:()=>{const mm=m("F");mm.half=2;mm.hb=false;S.timer={run:false,start:0,acc:0};}};
-  if(st==="water")return {t:!clasDone()?"Pasar a la tabla":isClas(id)&&!S.tvLl?"Pasar a la tabla final":"Pasar a las llaves",go:()=>{S.tvWater=ackTok(id);}};
+  if(st==="water")return {t:!clasDone()?"Pasar a la tabla":isClas(id)&&!S.tvLl?"Pasar a la tabla final":id==="F"?"Ver llaves y campeón":"Pasar a las llaves",go:()=>{S.tvWater=ackTok(id);}};
   if(st==="prem"){const n=premSteps(),i=S.prem.step||0;return i<n.length-1?{t:"Siguiente: "+n[i+1].n,go:()=>premGo(1)}:{t:"Cerrar premiación",go:()=>{S.prem={open:false,step:0};}};}
   if(st==="combat"){if(!(L&&L.done))return {t:"Combate en juego",off:true};
     const lbl=!clasDone()?"Pasar a la tabla":isClas(id)&&!S.tvLl?"Pasar a la tabla final":id==="F"?"Ver llaves y campeón":"Pasar a las llaves";
