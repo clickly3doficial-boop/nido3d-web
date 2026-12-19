@@ -809,6 +809,13 @@ function tvNext(){const st=tvStage(),id=S.live,L=id&&S.matches[id],nm=nextMatch(
   if(st==="tabla"){if(!clasDone()){return nm?{t:"Abrir "+nm.lb,go:()=>openMatch(nm)}:{t:"Sin combates",off:true};}
     return {t:"Ver llaves",go:()=>{S.tvLl=true;}};}
   return nm?{t:"Abrir "+nm.lb,go:()=>openMatch(nm)}:{t:"Iniciar premiación",go:()=>{S.prem={open:true,step:0};}};}
+function tvBack(){const st=tvStage(),id=S.live;
+  commit(()=>{
+    if(st==="water"){S.tvAckM=null;return;}
+    if(st==="rtabla"){S.tvAck=null;S.tvTabR=null;return;}
+    if(st==="tabla"){if(id&&S.matches[id]&&S.matches[id].done&&id!=="F"&&S.tvWater===ackTok(id)){S.tvWater=null;}else{S.tvR=RONDAS[RONDAS.length-1].id;}return;}
+    if(st==="llaves"){S.tvLl=false;return;}
+  });}
 function tvAdvance(){const n=tvNext();if(!n||n.off)return;commit(n.go);}
 function renderTvnav(){const st=tvStage(),n=tvNext();
   const where={rtabla:"Tabla antes de la ronda",combat:"Combate en pantalla",ronda:"Ronda en pantalla",water:"WATER BAR TIME",show:"SHOW ENTRETIEMPO",tabla:"Tabla de posiciones",llaves:"Llaves",prem:"Premiación"}[st];
@@ -1072,8 +1079,8 @@ document.addEventListener("click",ev=>{
   if(b.id==="testDel"){commit(()=>{if(S.test){delete S.matches[S.test.id];if(S.live===S.test.id){S.live=null;S.timer={run:false,start:0,acc:0};}S.test=null;}});return;}
   if(b.id==="resetBtn"){ask("¿Reiniciar el torneo? Se borran todos los puntos y resultados.",()=>commit(()=>{const keep={order:S.order,ordT:true,durC:S.durC,durE:S.durE,names:S.names,rev:S.rev,protESP:S.protESP};S=Object.assign(fresh(),keep);}));return;}
 });
-document.addEventListener("click",e=>{if(!document.body.classList.contains("tv"))return;if(e.target.closest("#v-prem")){premGo(e.clientX<innerWidth/2?-1:1);return;}if(e.target.closest("#v-tv")){if(tvStage()==="water"){tvAdvance();return;}if(tvStage()==="show"){tvAdvance();return;}goRonda(e.clientX<innerWidth/2?"prev":"next");return;}
-  const st=tvStage();if(st==="tabla"||st==="rtabla"||st==="llaves"||(st==="combat"&&e.target.closest("#v-vivo")&&S.live&&(S.matches[S.live]||{}).done))tvAdvance();});
+document.addEventListener("click",e=>{if(!document.body.classList.contains("tv"))return;if(e.target.closest("#v-prem")){premGo(e.clientX<innerWidth/2?-1:1);return;}const left=e.clientX<innerWidth/2;if(e.target.closest("#v-tv")){const g=tvStage();if(g==="ronda"){goRonda(left?"prev":"next");return;}if(left)tvBack();else tvAdvance();return;}
+  const st=tvStage();if(left){if(st==="tabla"||st==="rtabla"||st==="llaves")tvBack();return;}if(st==="tabla"||st==="rtabla"||st==="llaves"||(st==="combat"&&e.target.closest("#v-vivo")&&S.live&&(S.matches[S.live]||{}).done))tvAdvance();});
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement){document.body.classList.remove("tv");renderNav();}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.body.classList.remove("tv");renderNav();}});
 $("durC").addEventListener("change",e=>commit(()=>{S.durC=+e.target.value;}));
