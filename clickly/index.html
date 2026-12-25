@@ -231,7 +231,7 @@ section{padding:clamp(4rem,8vw,7rem) 0}
 .stage{--sb:#1F4FBF;--sf:#FFF6E4;padding:0;position:relative;background:var(--sb);transition:background .6s ease}
 .scr{position:sticky;top:0;height:100vh;height:100svh;min-height:520px;overflow:hidden;color:var(--sf);touch-action:pan-y}
 .gword{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font:400 min(33vw,64svh)/.8 var(--d);letter-spacing:-.03em;white-space:nowrap;opacity:.085;pointer-events:none;user-select:none}
-.pops{position:absolute;left:51%;top:47%;width:min(39vw,68svh);aspect-ratio:1;transform:translate(-50%,-50%);z-index:2}
+.pops{position:absolute;left:54%;top:47%;width:min(42vw,74svh);aspect-ratio:1;transform:translate(-50%,-50%);z-index:2}
 .pp{position:absolute;inset:0;padding:0;cursor:pointer;border-radius:44%}
 .pp .in{position:absolute;inset:0;transition:transform .3s var(--spring)}
 .pp.press .in{transform:scale(.975)}
@@ -245,9 +245,9 @@ section{padding:clamp(4rem,8vw,7rem) 0}
 .ig.bl img{filter:blur(2.5px) drop-shadow(0 1.4vmin 1.1vmin rgba(20,8,2,.3))}
 @keyframes flt{from{transform:translateY(-5%) rotate(-4deg)}to{transform:translateY(6%) rotate(5deg)}}
 .info{position:absolute;z-index:4;left:clamp(18px,4.4vw,72px);top:47%;transform:translateY(-50%);width:min(27vw,420px)}
-.info h2{font-size:clamp(2.4rem,4.5vw,5rem);line-height:.92;letter-spacing:-.025em;text-wrap:balance}
+.info h2{font-size:clamp(2.6rem,5.2vw,5.9rem);line-height:.88;letter-spacing:-.025em;text-wrap:balance}
 .info p{font-size:clamp(1rem,1.2vw,1.2rem);line-height:1.35;margin:.9em 0 1.2em;max-width:27ch}
-.info h2.lg{font-size:clamp(2.2rem,3.9vw,4.2rem)}
+.info h2.lg{font-size:clamp(2.2rem,4.3vw,4.8rem)}
 .buy{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
 .buy .pz{font:400 clamp(1.8rem,2.5vw,2.7rem)/1 var(--d)}
 .stage .pill,.stage .stepper{background:var(--sf);color:var(--sb);height:auto;min-height:50px}
@@ -257,12 +257,13 @@ section{padding:clamp(4rem,8vw,7rem) 0}
 .stage .pill[disabled]{opacity:.45}
 .alt{margin-right:40%;padding:.35rem 0;font-weight:600;text-decoration:underline;text-underline-offset:4px;color:inherit}
 .sts{font-weight:600}
+.sug{display:flex;align-items:center;gap:.8rem;margin-top:1.1rem;padding:.6rem 1.2rem .6rem .7rem;border-radius:20px;background:#FFC680;color:#3A2418;text-align:left;box-shadow:0 10px 24px rgba(20,8,2,.25)}.sug img{width:56px;height:56px;object-fit:contain}.sug b{display:block;font:400 1.3rem/1.1 var(--d)}.sug small{font-size:.92rem}
 .sold{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-4deg);background:#FFFBF1;color:#3A2418;font:400 clamp(2rem,3.7vw,3.8rem)/1 var(--d);padding:.32em .5em .36em;border-radius:.28em;white-space:nowrap}
 .out .in,.out .ings img{filter:grayscale(1) contrast(.95)}
 .sel{position:absolute;z-index:5;left:0;right:0;bottom:calc(clamp(10px,2.4vh,26px) + env(safe-area-inset-bottom,0px));display:flex;justify-content:safe center;gap:clamp(4px,.55vw,10px);overflow-x:auto;scrollbar-width:none;padding:8px 16px}
 .sel::-webkit-scrollbar{display:none}
 .sel button{flex:none;width:clamp(48px,4vw,64px);aspect-ratio:1;border-radius:50%;padding:0;display:grid;place-items:center;background:color-mix(in srgb,var(--sf) 18%,transparent);transition:background .35s,transform .45s var(--spring)}
-.sel img{width:76%;height:76%;object-fit:contain}
+.sel img{width:88%;height:88%;object-fit:contain}
 .sel button[aria-pressed=true]{background:#FFFBF1;transform:scale(1.14)}
 .sel button.no img{filter:grayscale(1);opacity:.55}
 .drip{display:block;width:100%;height:clamp(110px,17vw,230px);margin-bottom:-1px;fill:var(--sb);transition:fill .6s}
@@ -364,21 +365,21 @@ section{padding:clamp(4rem,8vw,7rem) 0}
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="sheet" id="sheet"></div></div>
 
 <script>
-const IMGDIR='/clickly/img/';
+const IMGDIR='/clickly/img/',IMGV='?v=3';
 const IMG={},IMGT={};
 const POPS=[
- {id:'base',n:'Clickly Box',line:'base',c:'#2F6FE0',ct:'Click en la cúpula',d:'Una cajita cuya tapa es el clicker. El modelo base, el que siempre está.'},
- {id:'medialuna',n:'Medialuna Pop',line:'ar',c:'#5E9FDC',ct:'Click en el rollito del medio',d:'Una medialuna gordita, con sus rollitos y sus cuernos.',m:'40,2 × 30,8 × 28,2 mm'},
- {id:'alfajor',n:'Alfajor Pop',line:'ar',c:'#7B4B2A',ct:'Click en la galleta de arriba',d:'Dos galletas con dulce de leche, todo marrón.',local:1,m:'44,2 × 44,2 × 26,4 mm'},
- {id:'empanada',n:'Empanada Pop',line:'ar',c:'#C98A3C',ct:'Click en la cúpula',d:'Una empanada con su repulgue. Apretás la cúpula y hace clic.',local:1,m:'80,1 × 44,4 × 28,9 mm'},
- {id:'pancake',n:'Pancake Pop',line:'bf',c:'#E8A33D',ct:'Click en el panqueque de arriba',d:'Una pila de panqueques con almíbar y una pastillita de manteca arriba.'},
- {id:'macaron',n:'Pink Macaron Pop',line:'sweet',c:'#EF97B1',ct:'Click en la tapita de arriba',d:'Un macaron con tapitas rosa pastel y relleno blanco.',m:'Ø42,4 × 29 mm'},
- {id:'chocolate',n:'Doble Chocolate Flexi Pop',line:'sweet',c:'#7A4B2A',ct:'Click en cada mitad de arriba',d:'Una barra de chocolate flexi con dos clickers: cada mitad tiene su propio switch, así que lleva 2 switches.',local:1,m:'34 × 64 × 29,3 mm · 2 switches',xp:6000},
- {id:'candy',n:'Candy Pop',line:'sweet',c:'#CDBFF0',ct:'Click en el medio',d:'Un caramelo con su envoltorio y las puntas torcidas.',local:1,m:'70,6 × 30,8 × 26,7 mm'},
- {id:'muffin',n:'Muffin Pop',line:'bf',c:'#F7A8C4',ct:'Click en la crema',d:'Un muffin con pirotín marrón, bizcocho y mucha crema batida rosa.',local:1},
- {id:'pan',n:'Pan Pop',line:'bf',c:'#B5712C',ct:'Click en la miga',d:'Una rebanada de pan de molde, con la miga a ras de la corteza. Apretás la miga y hace clic.',local:1},
+ {id:'base',n:'Clickly Box',line:'base',c:'#2F6FE0',ct:'Click en la tapa',d:'La cajita de Clickly: la tapa naranja es el botón.',m:'41,2 × 41,2 × 27,2 mm'},
+ {id:'medialuna',n:'Medialuna Pop',line:'ar',c:'#5E9FDC',ct:'Click en el rollito del medio',d:'Recién horneada, con sus rollitos y sus cuernos.',m:'55,6 × 44,3 × 28 mm'},
+ {id:'alfajor',n:'Alfajor Pop',line:'ar',c:'#7B4B2A',ct:'Click en la galleta de arriba',d:'Triple, bañado en chocolate y con un mordisco.',local:1,m:'43,5 × 41,7 × 26 mm'},
+ {id:'empanada',n:'Empanada Pop',line:'ar',c:'#C98A3C',ct:'Click en la cúpula',d:'Doradita, con el repulgue entero.',local:1,m:'68 × 40 × 27 mm'},
+ {id:'pancake',n:'Pancake Pop',line:'bf',c:'#E8A33D',ct:'Click en el panqueque de arriba',d:'Una pila con almíbar que chorrea y manteca arriba.',m:'44,6 × 45 × 30,4 mm'},
+ {id:'macaron',n:'Pink Macaron Pop',line:'sweet',c:'#EF97B1',ct:'Click en la tapita de arriba',d:'Relleno de crema, con hilos y una frambuesa arriba.',m:'43,8 × 44,1 × 32,4 mm'},
+ {id:'chocolate',n:'Doble Chocolate Flexi Pop',line:'sweet',c:'#7A4B2A',ct:'Click en cada mitad de arriba',d:'Una barra en su envoltorio, con dos clickers.',local:1,m:'70 × 36,9 × 27,8 mm · 2 switches',xp:6000},
+ {id:'candy',n:'Candy Pop',line:'sweet',c:'#CDBFF0',ct:'Click en el medio',d:'Un caramelo de menta con las puntas torcidas.',local:1,m:'71,8 × 36 × 26,7 mm'},
+ {id:'muffin',n:'Muffin Pop',line:'bf',c:'#F7A8C4',ct:'Click en la crema',d:'Crema rosa en espiral, granas y una cereza.',local:1,m:'43,8 × 43,6 × 31,1 mm'},
+ {id:'pan',n:'Pan Pop',line:'bf',c:'#B5712C',ct:'Click en la miga',d:'Dos rebanadas con manteca que se derrite.',local:1,m:'42,4 × 39,7 × 30,4 mm'},
 ];
-POPS.forEach(p=>{IMG[p.id]=IMGDIR+p.id+'.webp';IMGT[p.id]=IMGDIR+p.id+'-top.webp'});
+POPS.forEach(p=>{IMG[p.id]=IMGDIR+p.id+'.webp'+IMGV;IMGT[p.id]=IMGDIR+p.id+'-t.webp'+IMGV});
 const timg=id=>IMGT[id]||IMG[id];
 const LINES={base:{n:'Línea BASE',tag:'Para siempre',c:'#2F6FE0'},ar:{n:'Línea ARGENTINA',tag:'Nuevo',c:'#74ACDF'},bf:{n:'Línea BREAKFAST',tag:'Tiempo limitado',c:'#F6884C'},sweet:{n:'Línea SWEET',tag:'Nuevo',c:'#F06A8C'}};
 const PRICE=3000,PBOX=12000,FREE=2,MAX=4,MAXB=5,KEY='clickly.pedido',OLDKEY='clickly.caja5',RKEY='clickly.reservas';
@@ -452,8 +453,11 @@ const SPOT={d:[[31,19,6.4,-14,9],[80,17,12,18,22,1],[33.5,55,4.6,30,6],[31,78,7,
 const MOB=matchMedia('(max-width:760px)');
 let CUR=0,HERO=null;
 const firstW=p=>short(p.n).replace(/^(Pink|Doble|Clickly) /,'').split(' ')[0].toLowerCase();
-function infoHtml(p){const[sc,stx]=stockOf(p),out=sc==='out',alt=out&&POPS.find(q=>q!==p&&avail(q.id)>0);
-  const nm=short(p.n);return`<h2${nm.length>14?' class="lg"':''}>${esc(nm)}</h2><p>${esc(p.d)}</p><div class="buy"><span class="pz tab">${money(p.xp||PRICE)}</span><span class="ctl">${popCtrl(p)}</span>${sc==='low'?`<span class="sts">${stx}</span>`:''}${alt?`<button class="alt" data-sel="${POPS.indexOf(alt)}">Probá ${esc(short(alt.n))}</button>`:`<button class="alt" data-more-info="${p.id}">Ver detalles</button>`}</div>`}
+const ING={manteca:'manteca',dulce:'dulce de leche',choco1:'chocolate',choco2:'chocolate',choco3:'chocolate',rulo:'chocolate',frambuesa:'frambuesa',arandano:'arándanos'};
+function similar(p){const mine=look(p)[2].map(k=>ING[k]).filter(Boolean),L=POPS.filter(q=>q!==p&&avail(q.id)>0);let b=null,w='';for(const q of L){const c=look(q)[2].map(k=>ING[k]).find(k=>k&&mine.includes(k));if(c){b=q;w='Es muy parecido';break}}
+  if(!b){b=L.find(q=>q.line===p.line)||L[0];w='También hace clic'}return b?[b,w]:null}
+function infoHtml(p){const[sc,stx]=stockOf(p),out=sc==='out',alt=out&&similar(p);
+  const nm=short(p.n);return`<h2${nm.length>14?' class="lg"':''}>${esc(nm)}</h2><p>${esc(p.d)}</p><div class="buy"><span class="pz tab">${money(p.xp||PRICE)}</span><span class="ctl">${popCtrl(p)}</span>${sc==='low'?`<span class="sts">${stx}</span>`:''}${alt?'':`<button class="alt" data-more-info="${p.id}">Ver detalles</button>`}</div>${alt?`<button class="sug" data-sel="${POPS.indexOf(alt[0])}"><img src="${timg(alt[0].id)}" alt="" width="56" height="56"><span><b>Probá ${esc(short(alt[0].n))}</b><small>${alt[1]}</small></span></button>`:''}`}
 function drawSel(){$('#sel').innerHTML=POPS.map((p,i)=>`<button data-sel="${i}" class="${stockOf(p)[0]==='out'?'no':''}" aria-pressed="${i===CUR}" aria-label="${esc(p.n)}"><img src="${timg(p.id)}" alt="" width="64" height="64"></button>`).join('')}
 function drawIngs(p,anim){const im=look(p)[2],L=MOB.matches?SPOT.m:SPOT.d,h=[[],[]];
   L.forEach((o,i)=>h[o[5]?1:0].push(`<div class="ig${o[6]?' bl':''}" style="--x:${o[0]}%;--y:${o[1]}%;--s:${o[2]*(im[i%im.length]==='trigo'?1.7:1)}vw;--r:${o[3]}deg;--k:${o[4]};--t:${(2.6+i*.37).toFixed(2)}s"><img src="${IMGDIR}ing/${im[i%im.length]}.webp" alt=""></div>`));
@@ -469,8 +473,8 @@ function show(i,anim){i=Math.max(0,Math.min(POPS.length-1,i));const p=POPS[i];if
   const out=stockOf(p)[0]==='out',old=[...box.children],el=document.createElement('button');pressUp();
   el.className='pp'+(out?' out':'');el.dataset.press='';el.dataset.ppress='';el.setAttribute('aria-label','Hacer clic en '+p.n);el.innerHTML=`<span class="in">${pimg(p)}</span>${out?'<span class="sold">Agotado</span>':''}`;box.appendChild(el);
   old.slice(0,-1).forEach(o=>o.remove());const last=old[old.length-1];
-  if(last){last.style.pointerEvents='none';if(anim)last.animate([{transform:'none',opacity:1},{transform:`translateX(${-34*dir}%) rotate(${-14*dir}deg) scale(.86)`,opacity:0}],{duration:560,easing:'cubic-bezier(.45,0,.3,1)',fill:'forwards'}).onfinish=()=>last.remove();else last.remove()}
-  if(anim)el.animate([{transform:`translateX(${95*dir}%) rotate(${38*dir}deg) scale(.5)`,opacity:0},{opacity:1,offset:.25},{transform:'none',opacity:1}],{duration:780,easing:'cubic-bezier(.22,1.12,.32,1)'});
+  if(last){last.style.pointerEvents='none';if(anim)last.animate([{transform:'none',opacity:1},{transform:`translateX(${-9*dir}%) rotate(${-6*dir}deg) scale(.96)`,opacity:1,offset:.45},{transform:`translateX(${-26*dir}%) rotate(${-16*dir}deg) scale(.8)`,opacity:0}],{duration:620,easing:'cubic-bezier(.45,0,.3,1)',fill:'forwards'}).onfinish=()=>last.remove();else last.remove()}
+  if(anim)el.animate([{transform:`translate(${58*dir}%,16%) rotate(${30*dir}deg) scale(.42)`,opacity:0},{opacity:1,offset:.18},{transform:'none',opacity:1}],{duration:780,easing:'cubic-bezier(.22,1.12,.32,1)'});
   $('#ghost').textContent=firstW(p);$('#info').innerHTML=infoHtml(p);$('#scr').classList.toggle('out',out);drawIngs(p,anim);paint(p);
   if(anim){$('#info').animate([{opacity:0},{opacity:0,offset:.2},{opacity:1}],{duration:520});$('#ghost').animate([{opacity:0,transform:`translate(${-50+16*dir}%,-52%)`},{opacity:.085,transform:'translate(-50%,-52%)'}],{duration:800,easing:'cubic-bezier(.2,.9,.25,1)'})}
   document.querySelectorAll('#sel button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));const b=$('#sel').children[i],q=$('#sel');if(b&&q.scrollWidth>q.clientWidth)q.scrollTo({left:b.offsetLeft-q.clientWidth/2+b.offsetWidth/2,behavior:anim?'smooth':'auto'})
@@ -625,8 +629,8 @@ $('#modal').addEventListener('input',e=>{if(e.target.classList.contains('bad')){
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#pdm').hidden){closePop();return}if(!$('#modal').hidden)closeSheet();else closeD()});
 
 let POPID=null;
-const LAYERS={"alfajor": 8.0, "candy": 4.8, "macaron": 8.28, "medialuna": 7.89, "empanada": 1, "pancake": 8.58, "pan": 7.2, "muffin": 8.17};
-const pimg=(p,lazy)=>LAYERS[p.id]?`<span class="pl" data-id="${p.id}"><img src="${IMGDIR+p.id}-f0.webp" alt="${esc(p.n)}" width="560" height="560" ${lazy?'loading="lazy" decoding="async"':''}><canvas width="560" height="560"></canvas></span>`:`<img src="${IMG[p.id]}" alt="${esc(p.n)}" width="560" height="560" ${lazy?'loading="lazy" decoding="async"':''}>`;
+const LAYERS={base:1,medialuna:1,alfajor:1,empanada:1,pancake:1,macaron:1,chocolate:1,candy:1,muffin:1,pan:1};
+const pimg=(p,lazy)=>LAYERS[p.id]?`<span class="pl" data-id="${p.id}"><img src="${IMGDIR+p.id}-f0.webp${IMGV}" alt="${esc(p.n)}" width="800" height="800" ${lazy?'loading="lazy" decoding="async"':''}><canvas width="800" height="800"></canvas></span>`:`<img src="${IMG[p.id]}" alt="${esc(p.n)}" width="560" height="560" ${lazy?'loading="lazy" decoding="async"':''}>`;
 function drawPop(){const p=POPS.find(x=>x.id===POPID);if(!p)return;const L=LINES[p.line],[sc,stx]=stockOf(p),a=avail(p.id),can=a>0&&room()>0;
  $('#pdc').innerHTML=`<button class="ib x" data-pdclose aria-label="Cerrar">×</button>
  <div class="pi" data-press data-ppress role="button" tabindex="0" aria-label="Hacer clic en ${esc(p.n)}">${pimg(p)}</div>
@@ -642,10 +646,10 @@ function drawPop(){const p=POPS.find(x=>x.id===POPID);if(!p)return;const L=LINES
 function openPop(id){POPID=id;drawPop();$('#pdm').hidden=false;document.body.style.overflow='hidden'}
 function closePop(){$('#pdm').hidden=true;POPID=null;if(!dOpen())document.body.style.overflow=''}
 
-const FR={};const NF=6;
-function frames(id){if(FR[id])return FR[id];const a=[];for(let k=0;k<=NF;k++){const im=new Image();im.decoding='async';im.src=IMGDIR+id+'-f'+k+'.webp';a.push(im)}return FR[id]=a}
+const FR={};const NF=3;
+function frames(id){if(FR[id])return FR[id];const a=[];for(let k=0;k<=NF;k++){const im=new Image();im.decoding='async';im.src=IMGDIR+id+'-f'+k+'.webp'+IMGV;a.push(im)}return FR[id]=a}
 const ST={};let PRESS=null;
-function draw(S){const cx=S.cv.getContext('2d'),f=S.pos,a=Math.floor(f),b=Math.min(NF,a+1),t=f-a;cx.clearRect(0,0,560,560);cx.globalAlpha=1;cx.drawImage(S.fr[a],0,0);if(t>.02){cx.globalAlpha=t;cx.drawImage(S.fr[b],0,0)}}
+function draw(S){const cx=S.cv.getContext('2d'),f=S.pos,a=Math.floor(f),b=Math.min(NF,a+1),t=f-a;cx.clearRect(0,0,800,800);cx.globalAlpha=1;cx.drawImage(S.fr[a],0,0);if(t>.02){cx.globalAlpha=t;cx.drawImage(S.fr[b],0,0)}}
 function loop(S){cancelAnimationFrame(S.raf);let t0=performance.now();const step=t=>{const dt=Math.min(40,t-t0);t0=t;
   if(S.dir>0)S.pos=Math.min(NF,S.pos+dt*NF/70);else{S.pos=Math.max(0,S.pos-Math.max(dt*NF/260,S.pos*dt/75))}
   draw(S);if((S.dir>0&&S.pos<NF)||(S.dir<0&&S.pos>0))S.raf=requestAnimationFrame(step);else if(S.dir<0){S.pl.classList.remove('ani')}};S.raf=requestAnimationFrame(step)}
