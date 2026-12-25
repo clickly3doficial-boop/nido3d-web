@@ -9,13 +9,13 @@
 <meta name="description" content="Clickly: pops impresos en 3D con un switch mecánico adentro. Elegí 4, armá tu caja y reservala en preventa.">
 <meta name="theme-color" content="#FFF6E4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600..900&display=swap" rel="stylesheet">
 <style>
 /* Clickly: fondo blanco limpio, rosa de marca, pops grandes en círculos y un pedido en 3 pasos (entrega, caja, pops). */
 :root{
   --bg:#FFF6E4;--paper:#FFF6E4;--pink:#FEDFA2;--pink2:#F6884C;--rose:#E06D32;--ink:#3A2418;--ink2:#7A5E4C;--line:rgba(58,36,24,.12);
   --accent:#F6884C;--accent-d:#E06D32;--good:#E06D32;--bad:#E06D32;
-  --f:'Fredoka',ui-rounded,system-ui,sans-serif;--spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.2,.9,.25,1);
+  --f:'Fredoka',ui-rounded,system-ui,sans-serif;--d:'Fraunces',Georgia,'Times New Roman',serif;--spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.2,.9,.25,1);
   color-scheme:light;
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -38,6 +38,51 @@ h1,h2,h3,p{margin:0}
 .pill.sm{min-height:42px;padding:0 1.15rem;font-size:.98rem}
 .pill[disabled]{opacity:.4;pointer-events:none}
 .linkbtn{color:var(--accent-d);text-decoration:underline;font-weight:600;padding:0}
+
+
+/* Vitrina: un pop por pantalla, el fondo cambia de color con cada uno (paleta Clickly), nombre en serif grande y selector abajo. */
+.hd h2,.it h3,.mast,.sinfo h2,.pds h3{font-family:var(--d);font-weight:800;letter-spacing:-.035em}
+.stage{--sb:#FEDFA2;--sf:#3A2418;position:relative;overflow:hidden;background:var(--sb);color:var(--sf);transition:background .7s var(--ease),color .7s var(--ease);display:flex;flex-direction:column;min-height:min(900px,calc(100svh - 96px));padding-top:clamp(1.4rem,3.5vw,3rem)}
+.stage .kick{font-weight:600;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;opacity:.75;text-align:center}
+.mast{font-size:clamp(2.2rem,8.2vw,4.6rem);line-height:.95;text-align:center;margin:.35rem auto 0;max-width:14ch;position:relative;z-index:2}
+.mast em{font-style:italic;color:var(--accent);transition:color .7s}
+.stage.dk .mast em{color:#FEDFA2}
+.ghost{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);font:900 clamp(7rem,34vw,24rem)/.8 var(--d);letter-spacing:-.06em;white-space:nowrap;color:var(--sf);opacity:.1;pointer-events:none;user-select:none;text-transform:lowercase;transition:color .7s}
+.sl{position:relative;z-index:2;flex:1;display:grid;align-content:center;justify-items:center;gap:.4rem;padding:.6rem 0 1rem}
+.simg{position:relative;width:min(78vw,430px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;order:1}
+.simg .pl,.simg>img.main{position:relative;display:block;width:86%;height:86%;filter:drop-shadow(0 26px 24px rgba(36,22,14,.32));transition:filter .6s}
+.simg>img.main{object-fit:contain}
+.simg .pl img,.simg .pl canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.simg .pl canvas{display:none;pointer-events:none}.simg .pl.ani canvas{display:block}
+.simg.out .pl,.simg.out>img.main{filter:grayscale(1) brightness(.8) drop-shadow(0 20px 18px rgba(36,22,14,.25))}
+.simg .tagout{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-4deg);background:var(--paper);color:#3A2418;font:800 clamp(1.2rem,4.4vw,1.9rem) var(--d);padding:.35rem 1rem;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.bit{position:absolute;width:var(--s);left:var(--x);top:var(--y);aspect-ratio:1;object-fit:contain;transform:rotate(var(--r));filter:drop-shadow(0 8px 8px rgba(36,22,14,.25));animation:bob 4s ease-in-out infinite;animation-delay:var(--dl);pointer-events:none;opacity:.95}
+.sinfo{order:2;text-align:center;max-width:34rem;padding:0 1rem}
+.sinfo h2{font-size:clamp(2.1rem,8vw,3.8rem);line-height:.95;margin:0 0 .45rem}
+.sinfo p{font-size:clamp(.98rem,2.4vw,1.15rem);line-height:1.35;opacity:.85;margin:0 auto .9rem;max-width:30ch;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.srow{display:flex;align-items:center;justify-content:center;gap:.8rem;flex-wrap:wrap}
+.sprice{font-weight:700;font-size:1.15rem}
+.sst{font-weight:600;font-size:.85rem;opacity:.85}
+.stage .pill,.stage .stepper{background:var(--sf);color:var(--sb);transition:background .7s,color .7s}
+.stage .stepper button:active{background:rgba(255,255,255,.18)}
+.thumbs{position:relative;z-index:3;display:flex;gap:.55rem;overflow-x:auto;padding:.5rem 1rem calc(1.1rem + env(safe-area-inset-bottom,0px));justify-content:safe center;scrollbar-width:none}
+.thumbs::-webkit-scrollbar{display:none}
+.thumbs button{flex:none;width:clamp(48px,13vw,62px);aspect-ratio:1;border-radius:50%;background:rgba(255,246,228,.28);display:grid;place-items:center;box-shadow:inset 0 0 0 2px transparent;transition:transform .35s var(--spring),box-shadow .25s,background .25s}
+.thumbs button img{width:82%;height:82%;object-fit:contain}
+.thumbs button[aria-pressed=true]{transform:scale(1.14);box-shadow:inset 0 0 0 3px var(--sf);background:rgba(255,246,228,.55)}
+.thumbs button.out img{filter:grayscale(1);opacity:.6}
+@media (min-width:860px){
+  .sl{width:min(1120px,100% - 48px);margin-inline:auto;grid-template-columns:1fr minmax(0,460px) 1fr;align-items:center;gap:2rem;padding:.4rem 0 .8rem}
+  .simg{grid-column:2;width:min(34vw,50svh,460px)}
+  .mast{font-size:clamp(2rem,4.2vw,3.4rem);max-width:none}
+  .stage{min-height:calc(100svh - 190px)}
+  .sinfo{grid-column:1;grid-row:1;text-align:left;justify-self:start;padding:0}
+  .sinfo p{margin-left:0}.srow{justify-content:flex-start}
+}
+.stage .swap{animation:swapin .7s var(--spring) both}
+@keyframes swapin{from{opacity:0;transform:translateX(22%) rotate(12deg) scale(.7)}}
+.stage .fadeup{animation:fadeup .6s var(--ease) both}
+@keyframes fadeup{from{opacity:0;transform:translateY(16px)}}
 
 /* Aviso y barra de arriba */
 .ann{background:var(--ink);color:var(--paper);text-align:center;font-weight:500;font-size:.9rem;padding:.5rem 16px}
@@ -319,22 +364,20 @@ section{padding:clamp(4.5rem,9vw,8rem) 0}
 <header class="nav" id="nav"><div class="wrap">
   <a class="word" href="#top" aria-label="Clickly, inicio">clickly</a>
   <nav class="lk" aria-label="Secciones"><a href="#pops">Pops</a><a href="#cajas">Cajas</a><a href="#preguntas">Preguntas</a></nav>
-  <div class="r"><button class="bag" id="bag" data-press data-open="1" aria-label="Pedir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>Pedir<span class="n tab" id="bagn"></span></button></div>
+  <div class="r"><button class="bag" id="bag" data-press data-open="1" aria-label="Pedir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>Mi caja<span class="n tab" id="bagn"></span></button></div>
 </div></header>
 
 <div class="lines" id="lines" role="group" aria-label="Líneas"></div>
 <main id="top">
-<section class="hero" id="hero"><div class="wrap">
-  <p class="kick">Pops impresos en 3D</p>
-  <h1><span>Pops</span> <span>que</span> <span>hacen</span> <span>clic.</span></h1>
-  <p class="sub">Cada uno tiene un switch mecánico adentro. Elegí 4, armá tu caja y reservala en un minuto.</p>
-  <div class="cta"><button class="pill" data-press data-open="1">Pedir ahora</button><a class="pill w" href="#pops">Ver los pops</a></div>
-</div>
-<div class="parade" id="parade" aria-label="Los pops"></div>
+<section class="stage" id="hero" aria-label="Los pops"><div class="ghost" id="sghost" aria-hidden="true"></div>
+  <div class="wrap"><p class="kick">Pops impresos en 3D</p>
+  <h1 class="mast">Pops que hacen <em>clic.</em></h1></div>
+  <div class="sl"><button class="simg" id="simg" data-press data-pclick data-pid="" aria-label="Ver el pop"></button><div class="sinfo" id="sinfo"></div></div>
+  <div class="thumbs" id="thumbs" role="group" aria-label="Elegí un pop"></div>
 </section>
 
 <section id="pops"><div class="wrap">
-  <div class="hd rv"><small>Esta temporada</small><h2>La línea de pops</h2><p>Tocá cualquiera para escuchar el clic.</p></div>
+  <div class="hd rv"><small>Esta temporada</small><h2>Todos los pops</h2><p>Tocá cualquiera para escuchar el clic.</p></div>
   <div class="lineup" id="lineup"></div>
 </div></section>
 
@@ -406,7 +449,7 @@ const THEME={all:{bg:'#FFF6E4',pink:'#FEDFA2',acc:'#F6884C',accd:'#E06D32',ink:'
 let LINE='all';
 function setLine(k){LINE=k;const t=THEME[k]||THEME.all,r=document.documentElement.style;
  r.setProperty('--bg',t.bg);r.setProperty('--paper',t.bg);r.setProperty('--pink',t.pink);r.setProperty('--pink2',t.acc);r.setProperty('--accent',t.acc);r.setProperty('--rose',t.accd);r.setProperty('--accent-d',t.accd);r.setProperty('--good',t.accd);r.setProperty('--bad',t.accd);r.setProperty('--ink',t.ink);r.setProperty('--ink2',t.ink2);r.setProperty('--line',t.ink+'20');
- const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t.bg;drawLines();drawLineup()}
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t.bg;drawLines();drawLineup();SI=0;drawThumbs();drawStage(true)}
 function navH(){const n=document.getElementById('nav');if(n)document.documentElement.style.setProperty('--navh',(n.getBoundingClientRect().height-1)+'px')}
 addEventListener('resize',navH);addEventListener('load',navH);
 function drawLines(){const ks=Object.keys(LINES).filter(k=>POPS.some(p=>p.line===k));
@@ -469,9 +512,26 @@ function stockOf(p){const a=avail(p.id);if(a<=0&&!(Q[p.id]))return['out','Agotad
 const short=n=>n.replace(/ Pop$/,'');
 
 
+/* Vitrina */
+const SBG=[['#FEDFA2','#3A2418'],['#F6884C','#3A2418'],['#3A2418','#FFF6E4'],['#E06D32','#FFF6E4'],['#FFF6E4','#3A2418']];
+const BITS=[['4%','8%','18%','-14deg','0s'],['76%','2%','16%','18deg','-.8s'],['82%','50%','19%','-10deg','-1.6s'],['70%','82%','15%','24deg','-2.4s'],['6%','74%','17%','-22deg','-3.2s'],['-4%','40%','14%','10deg','-1.2s']];
+let SI=0,SAUTO=true,STO=null;
+const spops=()=>POPS.filter(p=>LINE==='all'||p.line===LINE);
+function drawThumbs(){const L=spops();$('#thumbs').innerHTML=L.map((p,i)=>`<button data-sel="${i}" class="${stockOf(p)[0]==='out'?'out':''}" aria-pressed="${i===SI}" aria-label="${esc(p.n)}"><img src="${timg(p.id)}" alt="" width="64" height="64"></button>`).join('')}
+function drawStage(anim){const L=spops();if(!L.length)return;SI=(SI%L.length+L.length)%L.length;const p=L[SI],[bg,fg]=SBG[SI%SBG.length],[sc,stx]=stockOf(p),st=$('#hero');
+  st.style.setProperty('--sb',bg);st.style.setProperty('--sf',fg);st.classList.toggle('dk',fg!=='#3A2418');
+  $('#sghost').textContent=short(p.n).toLowerCase();
+  const bits=L.length>1?BITS.map((b,k)=>{const o=L[(SI+1+k)%L.length];return o===p?'':`<img class="bit" src="${timg(o.id)}" alt="" style="--x:${b[0]};--y:${b[1]};--s:${b[2]};--r:${b[3]};--dl:${b[4]}">`}).join(''):'';
+  const im=$('#simg');im.dataset.pid=p.id;im.setAttribute('aria-label','Ver '+p.n);im.classList.toggle('out',sc==='out');
+  im.innerHTML=bits+pimg(p)+(sc==='out'?'<span class="tagout">Agotado</span>':'');
+  $('#sinfo').innerHTML=`<h2>${esc(p.n)}</h2><p>${esc(p.d)}</p><div class="srow"><span class="sprice tab">${p.xp?money(p.xp)+' c/u':money(PBOX/MAX)+' en caja'}</span><span class="ctl">${popCtrl(p)}</span>${stx?`<span class="sst">${stx}</span>`:''}</div>`;
+  document.querySelectorAll('#thumbs button').forEach((b,i)=>b.setAttribute('aria-pressed',i===SI));
+  if(anim&&!RM.matches){const m=im.querySelector('.pl,img.main'),mm=im.querySelector('.pl')||im.querySelector('img:not(.bit)');if(mm){mm.classList.remove('swap');void mm.offsetWidth;mm.classList.add('swap')}$('#sinfo').classList.remove('fadeup');void $('#sinfo').offsetWidth;$('#sinfo').classList.add('fadeup');$('#sghost').animate([{transform:'translate(-30%,-50%)',opacity:0},{transform:'translate(-50%,-50%)',opacity:.1}],{duration:700,easing:'cubic-bezier(.2,.9,.25,1)'})}
+  const t=document.querySelector('#thumbs [aria-pressed=true]');if(t&&anim&&$('#thumbs').scrollWidth>$('#thumbs').clientWidth)$('#thumbs').scrollTo({left:t.offsetLeft-$('#thumbs').clientWidth/2+t.offsetWidth/2,behavior:'smooth'})}
+function selStage(i,user){if(user)SAUTO=false;SI=i;drawStage(true)}
+function autoStage(){clearInterval(STO);STO=setInterval(()=>{if(!SAUTO||RM.matches||document.hidden||dOpen()||!$('#modal').hidden||!$('#pdm').hidden||PRESS)return;const r=$('#hero').getBoundingClientRect();if(r.bottom<innerHeight*.3||r.top>innerHeight*.7)return;SI++;drawStage(true)},5200)}
+
 /* Portada: desfile de pops */
-function drawParade(){const one=POPS.map(p=>`<button data-press data-pclick data-pid="${p.id}" aria-label="Ver ${esc(p.n)}"><img src="${timg(p.id)}" alt="${esc(p.n)}" width="420" height="420"></button>`).join('');
-  $('#parade').innerHTML=`<div class="row">${one}${one.replace(/aria-label="[^"]*"/g,'aria-hidden="true" tabindex="-1"')}</div>`}
 
 /* La línea de pops */
 function popCtrl(p){const q=Q[p.id]||0,a=avail(p.id),r=room();
@@ -481,7 +541,7 @@ function drawLineup(){$('#lineup').innerHTML=POPS.filter(p=>LINE==='all'||p.line
    <button class="ph" data-press data-pclick data-pid="${p.id}" aria-label="Ver ${esc(p.n)}">${pimg(p,1)}<span class="n tab ${Q[p.id]?'on':''}">${Q[p.id]||''}</span></button>
    <div><h3>${esc(p.n)}</h3><p class="d">${esc(p.d)} ${esc(p.ct)}.</p>
    <div class="ft"><span class="ctl">${popCtrl(p)}</span>${stx?`<span class="st ${sc}">${stx}</span>`:`<span class="pr tab">${p.xp?money(p.xp)+' c/u':money(PBOX/MAX)+' en caja'}</span>`}</div></div></article>`}).join('');observe()}
-function updLineup(){POPS.forEach(p=>{const s=$('#pop-'+p.id);if(!s)return;s.querySelector('.ctl').innerHTML=popCtrl(p);const n=s.querySelector('.ph .n');n.textContent=Q[p.id]||'';n.classList.toggle('on',!!Q[p.id])})}
+function updLineup(){const sp=spops()[SI],sc=$('#sinfo .ctl');if(sp&&sc)sc.innerHTML=popCtrl(sp);POPS.forEach(p=>{const s=$('#pop-'+p.id);if(!s)return;s.querySelector('.ctl').innerHTML=popCtrl(p);const n=s.querySelector('.ph .n');n.textContent=Q[p.id]||'';n.classList.toggle('on',!!Q[p.id])})}
 
 /* Cajas */
 const boxic=n=>n?`<span class="boxic" aria-hidden="true">${'<span class="bx"><span class="g"><i></i><i></i><i></i><i></i></span><b>clickly</b></span>'.repeat(n)}</span>`:'<span class="boxic one" aria-hidden="true"><i></i></span>';
@@ -498,8 +558,8 @@ function drawStep(){const b=$('#dbody'),T=totals();
   $('#dback').hidden=STEP===1;$('#dfoot').hidden=STEP<3&&!T.n;
   if(STEP===1){$('#dtitle').textContent='Entrega';const e=ENVSEL();
     b.innerHTML=`<div class="step"><p class="q">¿Cómo lo recibís?</p>
-     <button class="ch" data-press data-env="retiro" aria-pressed="${e==='retiro'}"><span class="ic">🤝</span><span><b>Retiro en persona</b><small>Sin cargo. Coordinamos por mensaje.</small></span><span class="pr">Gratis</span></button>
-     <button class="ch" data-press data-env="envio" aria-pressed="${e==='envio'}"><span class="ic">📦</span><span><b>Envío por Correo Argentino</b><small>A sucursal o a domicilio, a todo el país. Con una caja completa.</small></span><span class="pr tab">desde ${money(ENVR.sucursal[1])}</span></button>
+     <button class="ch" data-press data-env="retiro" aria-pressed="${e==='retiro'}"><span class="ic">1</span><span><b>Retiro en persona</b><small>Sin cargo. Coordinamos por mensaje.</small></span><span class="pr">Gratis</span></button>
+     <button class="ch" data-press data-env="envio" aria-pressed="${e==='envio'}"><span class="ic">2</span><span><b>Envío por Correo Argentino</b><small>A sucursal o a domicilio, a todo el país. Con una caja completa.</small></span><span class="pr tab">desde ${money(ENVR.sucursal[1])}</span></button>
      <p class="note">Desde 2 cajas, el envío a sucursal es gratis.</p></div>`}
   else if(STEP===2){$('#dtitle').textContent='Caja';const env=ENVSEL()==='envio';
     b.innerHTML=`<div class="step"><p class="q">¿Cuántos pops?</p>
@@ -513,7 +573,7 @@ function drawBuilder(b){const T=totals(),nb=Math.min(MAXB,Math.max(GOAL||1,T.ful
   const trays=Array.from({length:nb},(_,i)=>{const ids=T.bx[i]||[],ok=ids.length===MAX;return`<div class="tray ${ok?'ok':''}"><div class="th"><b class="tw">clickly</b><span>Caja ${i+1}</span><small>${ok?'¡Lista!':ids.length?`${ids.length} de ${MAX}`:'Vacía'}</small></div>
     <div class="cells">${Array.from({length:MAX},(_,k)=>ids[k]?`<button data-minus="${ids[k]}" aria-label="Sacar ${esc(pop(ids[k]).n)}"><img src="${timg(ids[k])}" alt="${esc(pop(ids[k]).n)}"></button>`:`<i>${k+1}</i>`).join('')}</div></div>`}).join('');
   const need=T.rest?MAX-T.rest:(T.n?0:MAX);
-  const quick=`${need&&room()>0?`<button data-press data-fill>✨ Completala por mí</button>`:''}${T.n&&!T.rest&&T.full<MAXB?`<button data-press data-more>+ Otra caja</button>`:''}${T.n?`<button data-clear>Vaciar</button>`:''}`;
+  const quick=`${need&&room()>0?`<button data-press data-fill>Completala por mí</button>`:''}${T.n&&!T.rest&&T.full<MAXB?`<button data-press data-more>+ Otra caja</button>`:''}${T.n?`<button data-clear>Vaciar</button>`:''}`;
   const grid=POPS.map(p=>{const q=Q[p.id]||0,a=avail(p.id),[sc,stx]=stockOf(p);return`<div class="gt ${q?'has':''}"><span class="qn tab ${q?'on':''}">${q||''}</span>
     <button class="im" data-press data-plus="${p.id}" ${a<=0||room()<=0?'disabled':''} aria-label="Sumar ${esc(p.n)}"><img src="${timg(p.id)}" alt="" loading="lazy" decoding="async"></button><b>${esc(p.n)}</b><span class="s ${sc}">${stx||esc(LINES[p.line].tag)}</span>
     ${q?popCtrl(p).replace('class="stepper"','class="stepper"'):`<button class="plus" data-press data-plus="${p.id}" ${a<=0||room()<=0?'disabled':''}>${a<=0?'Agotado':'+ Sumar'}</button>`}</div>`}).join('');
@@ -538,7 +598,7 @@ function ui(){clean();drawFab();updLineup();if(POPID&&!$('#pdm').hidden)drawPop(
 
 function add(id,src){const p=pop(id);if(!p)return;if(avail(id)<=0){toast(`${p.n}: sin stock por ahora`);return}if(room()<=0){toast('Llegaste al máximo de 5 cajas');return}
   Q[id]=(Q[id]||0)+1;save();click();fly(id,src);ui();const T=totals();
-  toast(T.rest?`Sumaste ${short(p.n)} · caja ${T.full+1}: ${T.rest} de ${MAX}`:`¡Caja ${T.full} lista! 🎉`)}
+  toast(T.rest?`Sumaste ${short(p.n)} · caja ${T.full+1}: ${T.rest} de ${MAX}`:`¡Caja ${T.full} lista!`)}
 function rem(id){if(!Q[id])return;Q[id]--;if(!Q[id])delete Q[id];save();ui()}
 function fly(id,src){if(dOpen())return;const b=$('#bag');const bump=()=>{b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')};
   const sec=src&&src.closest&&src.closest('.it'),im0=sec&&sec.querySelector('.ph img');if(RM.matches||!im0){bump();return}
@@ -549,7 +609,7 @@ function fill(){const T=totals();let need=T.rest?MAX-T.rest:MAX;need=Math.min(ne
   const pool=POPS.filter(p=>avail(p.id)>0).map(p=>p.id);if(!pool.length){toast('No hay stock para completar');return}
   const pick=[],left={};pool.forEach(id=>left[id]=avail(id));
   for(let i=0;i<need;i++){const opts=pool.filter(id=>left[id]>0&&!pick.includes(id));const from=opts.length?opts:pool.filter(id=>left[id]>0);if(!from.length)break;const id=from[Math.floor(Math.random()*from.length)];pick.push(id);left[id]--}
-  pick.forEach((id,i)=>setTimeout(()=>{Q[id]=(Q[id]||0)+1;save();click();ui();if(i===pick.length-1){const T2=totals();toast(T2.rest?`Sumamos ${pick.length} pops`:`¡Caja ${T2.full} lista! 🎉`)}},RM.matches?0:i*160))}
+  pick.forEach((id,i)=>setTimeout(()=>{Q[id]=(Q[id]||0)+1;save();click();ui();if(i===pick.length-1){const T2=totals();toast(T2.rest?`Sumamos ${pick.length} pops`:`¡Caja ${T2.full} lista!`)}},RM.matches?0:i*160))}
 let tt;function toast(s){const t=$('#toast');t.classList.toggle('top',dOpen()||!$('#modal').hidden);t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2000)}
 
 /* Hoja de reserva */
@@ -654,7 +714,8 @@ let _mo;new MutationObserver(()=>{clearTimeout(_mo);_mo=setTimeout(()=>window.ob
 addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('[data-pclick],[data-ppress]');if(el)pressDown(el)},{capture:true,passive:true});
 addEventListener('pointerup',pressUp,true);addEventListener('pointercancel',pressUp,true);addEventListener('blur',pressUp);
 function wob(el){if(el.querySelector('.pl'))return;const im=el.querySelector('img');if(!im||RM.matches)return;im.animate([{transform:'none'},{transform:'scale(1.08,.86)'},{transform:'scale(.96,1.05)'},{transform:'none'}],{duration:380,easing:'cubic-bezier(.34,1.56,.64,1)'})}
-document.addEventListener('click',e=>{const t=e.target;const lb=t.closest&&t.closest('[data-line]');if(lb){setLine(lb.dataset.line);const h=$('#pops');if(h)window.scrollTo({top:h.offsetTop-120,behavior:'smooth'});return}
+document.addEventListener('click',e=>{const t=e.target;const sl=t.closest&&t.closest('[data-sel]');if(sl){selStage(+sl.dataset.sel,1);return}
+  const lb=t.closest&&t.closest('[data-line]');if(lb){setLine(lb.dataset.line);const h=$('#pops');if(h)window.scrollTo({top:h.offsetTop-120,behavior:'smooth'});return}
   if(t.id==='pdm'||t.closest('[data-pdclose]')){closePop();return}
   if(t.id==='modal'||t.closest('[data-close]')){closeSheet();return}
   if(t.id==='drw'||t.closest('[data-dclose]')){closeD();return}
@@ -673,9 +734,9 @@ document.addEventListener('click',e=>{const t=e.target;const lb=t.closest&&t.clo
   if(t.id==='showres'){showRes();return}
   const op=t.closest('[data-open]');if(op){const T=totals();if(op.id==='fab'&&T.n&&!T.rest){openRes();return}openD(T.n?3:+op.dataset.open===3?3:undefined);return}});
 
-function drawAll(){drawLines();drawParade();drawLineup();drawPacks();ui();navH()}
+function drawAll(){drawLines();drawLineup();drawThumbs();drawStage();drawPacks();ui();navH();autoStage()}
 drawAll();
-function loadCat(){if(!API)return;fetch(API+'?a=catalogo',{cache:'no-store'}).then(x=>x.json()).then(cat=>{if(!cat||!cat.ok)return;try{localStorage.setItem(CATKEY,JSON.stringify(cat))}catch(e){}const ch=applyCat(cat);if(ch)drawAll();else{drawLineup();ui()}}).catch(()=>{})}
+function loadCat(){if(!API)return;fetch(API+'?a=catalogo',{cache:'no-store'}).then(x=>x.json()).then(cat=>{if(!cat||!cat.ok)return;try{localStorage.setItem(CATKEY,JSON.stringify(cat))}catch(e){}const ch=applyCat(cat);if(ch)drawAll();else{drawLineup();drawThumbs();drawStage();ui()}}).catch(()=>{})}
 loadCat();
 /* vuelta desde Mercado Pago */
 (()=>{const q=new URLSearchParams(location.search),st=q.get('pago');if(!st)return;let pend={};try{pend=JSON.parse(localStorage.getItem('clickly.pend')||'{}')}catch(e){}
